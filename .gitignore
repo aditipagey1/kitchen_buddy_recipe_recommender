@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Kitchen Buddy project ---
+# Data and trained models are too large for git: share them via the team Google Drive
+data/
+models/
+# Video exports
+*.mp4
+*.mov
+# Streamlit local settings
+.streamlit/secrets.toml

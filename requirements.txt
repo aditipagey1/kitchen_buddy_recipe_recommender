@@ -1,0 +1,24 @@
+# Kitchen Buddy shared environment. Everyone installs this same file:
+#   pip install -r requirements.txt
+# After the first install works for everyone, pin exact versions with
+#   pip freeze > requirements.txt
+# so all results are reproducible.
+
+numpy
+pandas
+pyarrow
+scipy
+scikit-learn
+torch
+gensim
+matplotlib
+seaborn
+streamlit
+jupyter
+nbconvert
+tqdm
+pytest
+
+# Stretch goal (text generation)
+transformers
+datasets
