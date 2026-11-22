@@ -22,11 +22,9 @@ HF_REPO = "lishuyang/recipepairs"
 HF_FILES = ["pairs.parquet", "recipes.parquet"]
 
 TOKEN_HELP = """\
-Kaggle credentials not found. Create a token at
-https://www.kaggle.com/settings -> API -> "Create New Token", then:
-
-    mkdir -p ~/.kaggle && mv ~/Downloads/kaggle.json ~/.kaggle/
-    chmod 600 ~/.kaggle/kaggle.json
+Kaggle credentials not found.
+export KAGGLE_USERNAME and KAGGLE_KEY in your shell
+or add username and key at ~/.kaggle/kaggle.json
 """
 
 
