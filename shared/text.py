@@ -41,6 +41,13 @@ VARIANT_MAP = {
     "aubergine": "eggplant",
     "courgette": "zucchini",
     "capsicum": "bell pepper",
+    # "extra virgin olive oil" loses "extra" as a size word; "bay leaves" loses
+    # "leaves" as a form word. Both land on a token that needs repairing.
+    "virgin olive oil": "olive oil",
+    "bay": "bay leaf",
+    # "salt & freshly ground black pepper" is one Food.com entry for the pair.
+    "salt black pepper": "salt and pepper",
+    "confectioner sugar": "powdered sugar",
 }
 
 # Stripped from the ends only, so "1 cup of sugar" -> "sugar" while the "of"

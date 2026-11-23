@@ -36,6 +36,10 @@ CASES = [
     ("scallions", "green onion"),
     ("garbanzo beans", "chickpea"),
     ("all-purpose flour", "all purpose flour"),
+    ("extra virgin olive oil", "olive oil"),
+    ("fresh bay leaves", "bay leaf"),
+    ("salt & freshly ground black pepper", "salt and pepper"),
+    ("confectioners' sugar", "powdered sugar"),
     # an internal "of" belongs to the name
     ("cream of tartar", "cream of tartar"),
 ]
