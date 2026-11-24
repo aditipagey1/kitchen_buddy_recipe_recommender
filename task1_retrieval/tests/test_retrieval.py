@@ -58,3 +58,23 @@ def test_top_k_returns_the_best_recipes_first():
 def test_unknown_model_name_is_rejected():
     with pytest.raises(ValueError):
         scores_for([0, 1], model="magic")
+
+
+def test_exact_blend_matches_the_hand_computed_coverage_and_usage():
+    # pantry {0, 1, 3}: recipe 10 covers 2 of 3 and uses 2 of 3; recipe 11 covers
+    # 2 of 2 and uses 2 of 3.
+    s = scores_for([0, 1, 3], model="exact_blend", lam=0.5)
+    assert s[0] == pytest.approx(0.5 * (2 / 3) + 0.5 * (2 / 3))
+    assert s[1] == pytest.approx(0.5 * 1.0 + 0.5 * (2 / 3))
+
+
+def test_lambda_one_is_coverage_only_and_lambda_zero_is_usage_only():
+    assert scores_for([0, 1, 3], "exact_blend", lam=1.0)[1] == pytest.approx(1.0)
+    assert scores_for([0, 1, 3], "exact_blend", lam=0.0)[1] == pytest.approx(2 / 3)
+
+
+def test_usage_stops_a_short_recipe_from_winning_on_coverage_alone():
+    # recipe 11 (2 ingredients) is fully covered, but recipe 10 uses more of a
+    # pantry that holds all of recipe 10.
+    s = scores_for([0, 1, 2], "exact_blend", lam=0.3)
+    assert s[0] > s[1]

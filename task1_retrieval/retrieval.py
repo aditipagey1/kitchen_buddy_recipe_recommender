@@ -12,7 +12,7 @@ take a few seconds.
 
 import numpy as np
 
-from task1_retrieval.queries import binary_matrix
+from task1_retrieval.queries import binary_matrix, core_set_groups
 
 
 class Pool:
@@ -26,6 +26,8 @@ class Pool:
         df = np.asarray(freq, dtype=np.float32)
         self.vocab_size = len(df)
         self.recipe_ids = recipes["recipe_id"].to_numpy()
+        self.row_of = {int(r): i for i, r in enumerate(self.recipe_ids)}
+        self.groups = core_set_groups(recipes)                           # duplicate core sets
         self.R = binary_matrix(recipes["core_ingredient_ids"], self.vocab_size)
         self.idf = np.log(len(self.recipe_ids) / (1.0 + df)).astype(np.float32)
         self.R_idf = self.R.multiply(self.idf).tocsr()
@@ -49,18 +51,43 @@ def expand(pantries, vocab_size, sim=None):
     return q
 
 
-def score(pool, q, pantry_sizes, model, lam=0.5):
-    """``(n_recipes, n_queries)`` scores for one of the three Task 1 models.
+def score_parts(pool, q):
+    """The two sparse matmuls every model is built from: the plain overlap between
+    pantry and recipe, and the same overlap weighted by ingredient idf."""
+    return pool.R @ q, pool.R_idf @ q
 
-    pantry_sizes: |P| per query (the number of ingredients in each pantry)
+
+def combine(pool, parts, pantry_sizes, model, lam=0.5):
+    """``(n_recipes, n_queries)`` scores from precomputed parts.
+
+    Reusing the parts is what makes tuning cheap: one matmul serves a whole
+    lambda grid.
+
+    * ``jaccard``     - overlap / union, the baseline
+    * ``exact_blend`` - ``lam * coverage + (1 - lam) * usage``, where
+      ``coverage = |P n R| / |R|`` (how much of the recipe you can make) and
+      ``usage = |P n R| / |P|`` (how much of your pantry it uses). Short recipes
+      make coverage trivially high, so usage is what stops a two-ingredient
+      recipe from winning every query.
+
+    pantry_sizes: |P| per query
     lam:          blend weight on coverage, ignored by ``jaccard``
     """
-    inter = pool.R @ q                                   # |P n R|, or its soft version
-    sizes = np.asarray(pantry_sizes, dtype=np.float32)[None, :]
+    inter, _ = parts
+    sizes = np.maximum(np.asarray(pantry_sizes, dtype=np.float32), 1.0)[None, :]
     if model == "jaccard":
-        union = pool.row_len[:, None] + sizes - inter
-        return inter / np.maximum(union, 1e-9)
-    raise ValueError(f"score: unknown model {model!r}")
+        return inter / np.maximum(pool.row_len[:, None] + sizes - inter, 1e-9)
+    if model == "exact_blend":
+        coverage = inter / np.maximum(pool.row_len, 1.0)[:, None]
+    else:
+        raise ValueError(f"combine: unknown model {model!r}")
+    usage = np.minimum(1.0, inter / sizes)
+    return lam * coverage + (1.0 - lam) * usage
+
+
+def score(pool, q, pantry_sizes, model, lam=0.5):
+    """Scores for one query block in one call (tuning uses the two parts above)."""
+    return combine(pool, score_parts(pool, q), pantry_sizes, model, lam)
 
 
 def top_k(scores, k):
