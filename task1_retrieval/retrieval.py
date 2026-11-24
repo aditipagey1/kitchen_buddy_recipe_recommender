@@ -107,3 +107,28 @@ def top_k(scores, k):
     part = np.argpartition(-scores, k - 1, axis=0)[:k]
     order = np.take_along_axis(scores, part, axis=0).argsort(axis=0)[::-1]
     return np.take_along_axis(part, order, axis=0)
+
+
+def explain(pool, pantry_ids, row, names, sim=None):
+    """``(matched, missing)`` ingredient names for one recipe against one pantry.
+
+    A soft match reads like ``"cheddar cheese (for parmesan cheese)"``: the recipe
+    wants the second, the pantry offers the first. ``missing`` is what nothing in
+    the pantry speaks for.
+    """
+    core = pool.R.indices[pool.R.indptr[row]:pool.R.indptr[row + 1]]
+    pantry = {int(i) for i in pantry_ids}
+    matched, missing = [], []
+    for ingredient in (int(i) for i in core):
+        if ingredient in pantry:
+            matched.append(names[ingredient])
+            continue
+        best, strength = None, 0.0
+        for item in pantry if sim is not None else ():
+            if sim[item, ingredient] > strength:
+                best, strength = item, sim[item, ingredient]
+        if best is None:
+            missing.append(names[ingredient])
+        else:
+            matched.append(f"{names[best]} (for {names[ingredient]})")
+    return matched, missing
