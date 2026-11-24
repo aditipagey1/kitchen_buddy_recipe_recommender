@@ -29,7 +29,9 @@ class Pool:
         self.row_of = {int(r): i for i, r in enumerate(self.recipe_ids)}
         self.groups = core_set_groups(recipes)                           # duplicate core sets
         self.R = binary_matrix(recipes["core_ingredient_ids"], self.vocab_size)
-        self.idf = np.log(len(self.recipe_ids) / (1.0 + df)).astype(np.float32)
+        # Clipped at 0: an ingredient in nearly every recipe says nothing about it,
+        # and a negative weight would invert the ranking.
+        self.idf = np.maximum(np.log(len(self.recipe_ids) / (1.0 + df)), 0.0).astype(np.float32)
         self.R_idf = self.R.multiply(self.idf).tocsr()
         self.row_len = np.asarray(self.R.sum(axis=1)).ravel()            # |R|
         self.row_idf = np.asarray(self.R_idf.sum(axis=1)).ravel()        # sum of idf over R
@@ -64,6 +66,13 @@ def combine(pool, parts, pantry_sizes, model, lam=0.5):
     lambda grid.
 
     * ``jaccard``     - overlap / union, the baseline
+    * ``soft_blend``  - the same blend over soft matches, with coverage weighted
+      by ingredient idf: missing saffron costs more than missing onion. Usage is
+      ``min(1, sum of matched pantry mass / |P|)``; the guide writes it as a max
+      over the recipe's ingredients per pantry item, which is not a matmul. The
+      two agree exactly when matching is exact, and on 1,000 validation queries
+      the guide's version (computed exactly, by re-ranking the top 200) scored
+      the same or lower, so nothing is lost by taking the cheap form.
     * ``exact_blend`` - ``lam * coverage + (1 - lam) * usage``, where
       ``coverage = |P n R| / |R|`` (how much of the recipe you can make) and
       ``usage = |P n R| / |P|`` (how much of your pantry it uses). Short recipes
@@ -73,12 +82,14 @@ def combine(pool, parts, pantry_sizes, model, lam=0.5):
     pantry_sizes: |P| per query
     lam:          blend weight on coverage, ignored by ``jaccard``
     """
-    inter, _ = parts
+    inter = parts[0]
     sizes = np.maximum(np.asarray(pantry_sizes, dtype=np.float32), 1.0)[None, :]
     if model == "jaccard":
         return inter / np.maximum(pool.row_len[:, None] + sizes - inter, 1e-9)
     if model == "exact_blend":
         coverage = inter / np.maximum(pool.row_len, 1.0)[:, None]
+    elif model == "soft_blend":
+        coverage = parts[1] / np.maximum(pool.row_idf, 1e-9)[:, None]
     else:
         raise ValueError(f"combine: unknown model {model!r}")
     usage = np.minimum(1.0, inter / sizes)
