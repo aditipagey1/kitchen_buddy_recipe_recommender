@@ -18,7 +18,16 @@ Full plan and shared contracts: `docs/complete_guide.md`. Each person's to-do li
 pip install -r requirements.txt
 ```
 
-Data and model files are **not** in git (too large). Download them from the team Google Drive into `data/` and `models/`.
+Data and model files are **not** in git (too large). Build them locally, once, from the repo root:
+
+```
+python -m data_pipeline.download          # raw data into data/raw/ (needs Kaggle credentials, see below)
+python -m data_pipeline.build_processed   # processed tables into data/processed/
+python -m data_pipeline.make_splits       # all task splits into data/processed/splits/
+python -m task1_retrieval.embeddings      # Task 1 model into models/task1/
+```
+
+For the Kaggle download, set `KAGGLE_USERNAME` and `KAGGLE_KEY` in your shell, or put them in `~/.kaggle/kaggle.json`. Tasks 2 and 3 add their own model-building commands when they are ready.
 
 Run everything **from the repo root** so imports like `from shared.metrics import ndcg_at_k` work. In notebooks (inside `notebooks/`), start with:
 
