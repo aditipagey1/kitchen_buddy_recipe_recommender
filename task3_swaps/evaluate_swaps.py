@@ -102,6 +102,24 @@ def main():
         parts += breakdown(name, per_row, test_q)
         print(name, {k: round(v.mean(), 4) for k, v in per_row.items()})
 
+    # Ablations: ctx_mlp with one feature block removed, same seeds and test rows.
+    ablation = []
+    for drop in ("cats", "counts", "context"):
+        ranks_by_seed = [rank_rows(data, test_q, ctx_scorer(*train_ctx(data, "mlp", seed, val_q,
+                                                                        drop=(drop,))[:2]))
+                         for seed in TRAIN_SEEDS]
+        per_row = {f"hr@{k}": np.mean([(r <= k) for r in ranks_by_seed], axis=0) for k in KS}
+        per_row["mrr"] = np.mean([1.0 / r for r in ranks_by_seed], axis=0)
+        name = f"ctx_mlp_no_{drop}"
+        for metric, v in per_row.items():
+            ci = bootstrap_ci(v)
+            log_result("task3", "swap_pred_ablation", name, metric, v.mean(), ci=ci, n=len(v),
+                       extra={"seeds": TRAIN_SEEDS})
+            ablation.append({"model": name, "metric": metric, "value": v.mean(),
+                             "ci_lo": ci[0], "ci_hi": ci[1]})
+        print(name, {k: round(v.mean(), 4) for k, v in per_row.items()})
+    pd.DataFrame(ablation).to_csv(TABLES / "swap_pred_ablation.csv", index=False)
+
     pd.DataFrame(summary).to_csv(TABLES / "swap_pred.csv", index=False)
     pd.DataFrame(parts).to_csv(TABLES / "swap_pred_breakdown.csv", index=False)
     pd.DataFrame([{"model": k, "seed": s, "epoch": e + 1, "val_mrr": v}

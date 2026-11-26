@@ -1,4 +1,4 @@
-"""Builds notebooks/shoumik_task3.ipynb (run from the repo root)."""
+"""RETIRED: generated the first draft of notebooks/shoumik_task3.ipynb. Do not rerun: it overwrites hand edits."""
 import nbformat as nbf
 
 nb = nbf.v4.new_notebook()
@@ -24,6 +24,7 @@ import json, pickle
 import numpy as np, pandas as pd, matplotlib.pyplot as plt
 from gensim.models import Word2Vec
 from task3_swaps.config import RAW, PROCESSED, INTERIM, MODELS, REPO
+from task3_swaps.pairs import MATCH_SIM
 T = REPO / "results/task3_tables"
 pd.set_option("display.precision", 3); pd.set_option("display.max_colwidth", 60)
 COLORS = {"freq_swap": "#8c8c8c", "pmi": "#bfbfbf", "ctx_logreg": "#6baed6", "ctx_mlp": "#08519c",
@@ -92,20 +93,23 @@ code("""
 fig, ax = plt.subplots(figsize=(6, 3))
 for m, c in (("direct", "#08519c"), ("matched", "#6baed6")):
     ax.hist(real.loc[real.method == m, "sim"], bins=50, alpha=0.7, color=c, label=m, density=True)
-ax.axvline(0.3, color="#d94801", ls="--", label="match threshold")
+ax.axvline(MATCH_SIM, color="#d94801", ls="--", label="match threshold")
 ax.set_xlabel("Word2Vec cosine(a, b)"); ax.set_ylabel("density"); ax.set_title("Similarity of aligned swaps")
 ax.legend(); plt.tight_layout(); plt.show()
 """)
 md("""
 ### Alignment quality (hand-labelled)
-100 random direct/matched alignments are in `data/interim_task3/alignment_label_sample.csv`, `correct` = 1/0.
+100 random direct/matched alignments (sampled at a loose 0.3 threshold) are in
+`data/interim_task3/alignment_label_sample.csv`, `correct` = 1/0. Precision at each candidate threshold sets `MATCH_SIM`.
 """)
 code("""
 lab = pd.read_csv(INTERIM / "alignment_label_sample.csv")
-if lab["correct"].notna().any():
-    display(lab.groupby("method")["correct"].agg(["mean", "count"]).rename(columns={"mean": "precision"}))
-else:
-    print("not labelled yet")
+rows = []
+for th in [0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7]:
+    kept = lab[(lab.method == "direct") | (lab.sim >= th)]
+    rows.append({"threshold": th, "kept": len(kept), "precision": kept.correct.mean()})
+display(pd.DataFrame(rows).set_index("threshold"))
+print(f"MATCH_SIM = {MATCH_SIM}")
 """)
 
 # ---------------- modeling ----------------
@@ -204,6 +208,11 @@ ax.legend(ncol=4, fontsize=8, loc="upper left"); plt.tight_layout(); plt.show()
 code("""
 bd = pd.read_csv(T / "swap_pred_breakdown.csv")
 bd.pivot_table(index=["by", "group", "n"], columns="model", values="mrr")[order]
+""")
+md("### Ablations: ctx_mlp with one feature block removed")
+code("""
+ab = pd.concat([sp[sp.model == "ctx_mlp"], pd.read_csv(T / "swap_pred_ablation.csv")])
+ab[ab.metric.isin(["hr@1", "hr@10", "mrr"])].pivot(index="model", columns="metric", values="value")
 """)
 md("### Nutrition regression and effect validation")
 code("""

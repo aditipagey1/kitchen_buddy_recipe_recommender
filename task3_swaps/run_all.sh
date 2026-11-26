@@ -15,6 +15,6 @@ python -m task3_swaps.pairs            # pair diffs, Word2Vec, alignment, label 
 python -m task3_swaps.evaluate_swaps   # freq_swap, pmi, ctx_logreg, ctx_mlp           (~6 min)
 python -m task3_swaps.nutrition        # nutrition regression, effects, validation      (~3 min)
 python -m task3_swaps.gain             # health-gain evaluation                         (~0.5 min)
-python task3_swaps/build_notebook.py   # regenerates notebooks/shoumik_task3.ipynb (overwrites edits!)
+# build_notebook.py generated the first draft of the notebook; it is retired so hand edits are kept.
 jupyter nbconvert --to notebook --execute --inplace notebooks/shoumik_task3.ipynb
 jupyter nbconvert --to html notebooks/shoumik_task3.ipynb

@@ -118,9 +118,10 @@ class SwapEngine:
         return ok
 
     def suggest(self, ing_ids, targets=None, top_k=5, cats=(), scorer="ctx",
-                recipe_id=None, per_a=50):
+                recipe_id=None, per_a=50, rank_by="product"):
         """Ranked swaps as dicts. targets=None ranks by plausibility only.
-        Only each ingredient's per_a most plausible replacements are considered."""
+        Only each ingredient's per_a most plausible replacements are considered.
+        rank_by: "product" (plausibility x gain), or "plausibility" / "gain" alone (ablations)."""
         ing_ids = np.asarray(ing_ids)
         cats = set(cats) | {TARGET_TO_CATEGORY[n] for n, t in (targets or {}).items()
                             if t["direction"] == "lower" and n in TARGET_TO_CATEGORY}
@@ -142,7 +143,7 @@ class SwapEngine:
                        else predicted)
         g = self.gain(delta, targets)
         keep = (g > 0) & self.within_limits(delta, base_values, targets)
-        score = np.where(keep, plaus * g, -np.inf)
+        score = np.where(keep, {"product": plaus * g, "plausibility": plaus, "gain": g}[rank_by], -np.inf)
         order = [i for i in np.argsort(-score)[:top_k] if keep[i]]
         return [self._row(a[i], b[i], plaus[i], delta[i], g[i], score[i]) for i in order]
 
@@ -172,15 +173,16 @@ def health_gain_eval(n_recipes=300):
 
     rows, examples = [], []
     for pname, targets in PROFILES.items():
-        res = {m: {"gain": [], "plaus": [], "real": []} for m in ("freq_swap", "ctx_mlp", "random")}
+        ranked = {"freq_swap": ("freq", "product"), "ctx_mlp": ("ctx", "product"),
+                  "ctx_mlp_plaus_only": ("ctx", "plausibility"), "ctx_mlp_gain_only": ("ctx", "gain")}
+        res = {m: {"gain": [], "plaus": [], "real": []} for m in (*ranked, "random")}
         cats = [TARGET_TO_CATEGORY[n] for n, t in targets.items()
                 if t["direction"] == "lower" and n in TARGET_TO_CATEGORY]
         for rid in bases:
             ing_ids = np.array([eng.idx[x] for x in ings[rid]])
             P_ctx = eng.plausibility(ing_ids, cats, "ctx")
-            for m in ("freq_swap", "ctx_mlp"):
-                top = eng.suggest(ing_ids, targets, 1, scorer="freq" if m == "freq_swap" else "ctx",
-                                  recipe_id=rid)
+            for m, (scorer, rank_by) in ranked.items():
+                top = eng.suggest(ing_ids, targets, 1, scorer=scorer, recipe_id=rid, rank_by=rank_by)
                 res[m]["gain"].append(top[0]["gain"] if top else 0.0)
                 if top:
                     res[m]["real"].append((eng.idx[top[0]["ingredient_from"]],

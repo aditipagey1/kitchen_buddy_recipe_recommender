@@ -126,16 +126,25 @@ class Features(nn.Module):
     c = mean embedding of the other base ingredients. `loo` = 1 for training
     positives: their own (base, a, b) is removed from the counts so the count
     feature cannot just memorise the training label.
+    `drop` zeroes feature blocks for ablations: "cats", "counts" (log count, pmi),
+    "context" (c, c*e_b).
     """
 
-    def __init__(self, E, C, n_categories, R_sum=None, R_n=None):
+    def __init__(self, E, C, n_categories, R_sum=None, R_n=None, drop=()):
         super().__init__()
         t = lambda x: torch.tensor(x, device=DEVICE)
         self.E, self.C = t(E), t(C)
         if R_sum is not None:
             self.R_sum, self.R_n = t(R_sum), t(R_n)
         self.c_a, self.c_b, self.N = self.C.sum(1), self.C.sum(0), float(C.sum())
-        self.dim = 5 * E.shape[1] + 3 + n_categories
+        d = E.shape[1]
+        self.dim = 5 * d + 3 + n_categories
+        blocks = {"context": slice(3 * d, 5 * d), "counts": slice(5 * d + 1, 5 * d + 3),
+                  "cats": slice(5 * d + 3, self.dim)}
+        keep = torch.ones(self.dim, device=DEVICE)
+        for name in drop:
+            keep[blocks[name]] = 0
+        self.keep = keep
 
     def forward(self, a, b, row, cats, loo):
         ctx = (self.R_sum[row] - self.E[a]) / (self.R_n[row] - 1).unsqueeze(-1)
@@ -148,7 +157,7 @@ class Features(nn.Module):
                         ((self.c_a[a] - loo) * (self.c_b[b] - loo)).clamp(min=1))
         pmi = torch.where(c >= MIN_COUNT, pmi, torch.zeros_like(pmi))
         return torch.cat([ea, eb, ea * eb, ctx, ctx * eb, (ea * eb).sum(-1, keepdim=True),
-                          torch.log1p(c).unsqueeze(-1), pmi.unsqueeze(-1), cats], dim=-1)
+                          torch.log1p(c).unsqueeze(-1), pmi.unsqueeze(-1), cats], dim=-1) * self.keep
 
 
 def make_model(kind, dim):
@@ -184,10 +193,10 @@ def sample_negatives(data, n_neg, seed):
 
 
 def train_ctx(data, kind, seed, val_q, n_neg=10, epochs=10, lr=1e-3, weight_decay=1e-5,
-              batch=4096):
+              batch=4096, drop=()):
     """Train one scorer; keep the epoch with the best validation MRR."""
     torch.manual_seed(seed)
-    feats = Features(data.E, data.C, len(data.categories), data.R_sum, data.R_n)
+    feats = Features(data.E, data.C, len(data.categories), data.R_sum, data.R_n, drop)
     model = make_model(kind, feats.dim).to(DEVICE)
     opt = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
 

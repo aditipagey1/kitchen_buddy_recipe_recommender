@@ -6,10 +6,12 @@ import pandas as pd
 from gensim.models import Word2Vec
 from scipy.optimize import linear_sum_assignment
 
+from shared.metrics import bootstrap_ci
+from shared.results import log_result
 from task3_swaps.config import INTERIM, MODELS, PROCESSED, RAW, SEED, pair_split
 
 MAX_CHANGES = 3     # keep pairs with at most this many removed and added ingredients
-MATCH_SIM = 0.3     # cosine threshold for matched swaps; re-check against the labelled sample
+MATCH_SIM = 0.5     # cosine threshold for matched swaps: 0.85 precision on the 100 hand-labelled alignments
 
 
 def load_recipes(columns=("id", "name", "ingredients", "categories")):
@@ -111,6 +113,13 @@ def main():
     sheet = INTERIM / "alignment_label_sample.csv"
     if not sheet.exists():      # never overwrite hand labels
         label_sample(swaps, recipes).to_csv(sheet, index=False)
+    labels = pd.read_csv(sheet).dropna(subset=["correct"])
+    kept = labels[(labels["method"] == "direct") | (labels["sim"] >= MATCH_SIM)]
+    if len(kept):
+        log_result("task3", "alignment", "matched", "precision", kept["correct"].mean(),
+                   ci=bootstrap_ci(kept["correct"]), n=len(kept),
+                   extra={"match_sim": MATCH_SIM, "labelled": len(labels)})
+        print(f"alignment precision at MATCH_SIM={MATCH_SIM}: {kept['correct'].mean():.2f} (n={len(kept)})")
 
 
 if __name__ == "__main__":
