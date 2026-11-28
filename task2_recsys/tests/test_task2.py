@@ -241,3 +241,47 @@ def test_blend_zscores_each_part_and_alpha_zero_keeps_the_base_ranking():
     b = Blend([(Fixed(1000.0), 1.0)]).score_all(users)
     assert torch.allclose(a, b, atol=1e-4)               # z-scoring removes the scale; alpha 0 drops the part
     assert torch.equal(a.argsort(-1), Fixed(1.0).score_all(users).argsort(-1))
+
+
+# --- relaxed relevance evaluation (task2_recsys/relaxed_eval.py) -------------
+
+def test_name_tokens_drop_filler_and_jaccard_matches_by_hand():
+    from task2_recsys.relaxed_eval import jaccard_rows, token_matrix, tokens
+    names = ["the best chocolate chip cookies", "easy chocolate chip cookies",
+             "chocolate chip cookie bars", "grilled salmon"]
+    toks = [tokens(n) for n in names]
+    assert toks[0] == {"chocolate", "chip", "cookies"}          # "the" and "best" are filler
+    assert toks[0] == toks[1]                                   # "easy" is filler too
+    X, sizes = token_matrix(toks)
+    j = jaccard_rows(X, sizes, [0, 3], floor=0.0)
+    assert j[0][1] == 1.0                                       # identical token sets
+    assert abs(j[0][2] - 2 / 5) < 1e-6                          # {chocolate, chip} of 5 distinct
+    assert 3 not in j[0] and j[3] == {}                         # no shared token at all
+
+
+def test_relaxed_hit_needs_an_acceptance_member_in_the_top_k():
+    from task2_recsys.relaxed_eval import rank_pass
+    d = toy()
+    users = np.arange(12)
+    best = int(np.argmax(np.where(d.warm_mask, d.item_pop, -1)))
+    # every held-out item declared the same dish as the single most popular allowed item
+    all_m = {int(h): np.array([best]) for h in d.test_item[users]}
+    none_m = {int(h): np.empty(0, dtype=int) for h in d.test_item[users]}
+    a = rank_pass(Popularity(d.item_pop), d, users, all_m, batch_size=5)
+    n = rank_pass(Popularity(d.item_pop), d, users, none_m, batch_size=5)
+    assert (n["relaxed_rank"] == n["strict_rank"]).all()         # empty set = the strict metric
+    assert (a["relaxed_rank"] <= a["strict_rank"]).all()         # relaxing can only help
+    assert (a["acc_size"] <= 2).all() and (n["acc_size"] == 1).all()
+    for row, u in enumerate(users):
+        assert a["credited"][row] in (int(d.test_item[u]), best)
+
+
+def test_masked_acceptance_members_cannot_be_credited():
+    from task2_recsys.relaxed_eval import rank_pass
+    d = toy()
+    users = np.arange(6)
+    # declare one of each user's own TRAIN positives (always masked) as the same dish
+    members = {int(d.test_item[u]): np.array([int(d.train_csr[u].indices[0])]) for u in users}
+    r = rank_pass(Popularity(d.item_pop), d, users, members, batch_size=3)
+    assert (r["acc_size"] == 1).all()                            # the masked member was dropped
+    assert (r["relaxed_rank"] == r["strict_rank"]).all()

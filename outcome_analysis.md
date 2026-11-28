@@ -6,6 +6,62 @@ Protocols: **warm** = leave-one-out by time, validation split, all 16,021 users.
 
 ---
 
+## SUMMARY: everything tried, and what won
+
+Test-set numbers, 3-seed means where a model trains. **warm** = all 16,021 users. **cold** = all 20,000 queries. **cold-B** = the 10,000-query half B used once the blend weight needed choosing (slightly higher than `cold` on the same model, so compare within a column, not across). Details and caveats for every row are in the dated entries below.
+
+### Models
+
+| Model | warm HR@10 | warm NDCG@10 | warm pairwise | cold HR@10 | cold pairwise | verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| `popularity` (floor) | 0.0239 | 0.0115 | 0.7365 | 0.1027 | 0.500 | the bar nothing trained could clear |
+| `item_knn` | 0.0073 | 0.0041 | 0.6713 | chance | 0.500 | too sparse for neighbour counts; dropped |
+| `content_only` (TF-IDF cosine, no learning) | 0.0033 | 0.0015 | 0.6394 | **0.2401** | 0.6446 | best cold of the simple models, worst warm |
+| **`bpr` (required baseline)** | 0.0221 | 0.0106 | 0.6881 | 0.0986 | 0.5003 | at chance on cold by construction |
+| **`bpr_content` (actual model)** | 0.0222 | 0.0106 | 0.7100 | **0.1833** | 0.5935 | **cold roughly doubles vs bpr**; warm a tie |
+| `hybrid_bpr_content` (bpr + content, alpha 1) | 0.0223 | 0.0109 | 0.7274 | 0.1982 (cold-B) | 0.6074 | better than bpr, worse than the pop blend |
+| `hybrid_pop_content` (raw count, alpha 2) | 0.0263 | 0.0125 | 0.7390 | 0.2397 (cold-B) | 0.6445 | first model to beat popularity on warm |
+| `hybrid_logpop_content` (alpha 0.25) | 0.0262 | 0.0129 | 0.7595 | 0.2397 (cold-B) | - | log popularity tames the heavy tail |
+| **`hybrid_final` (alpha 0.1, final content vector)** | **0.0266** | - | - | **0.2629 (cold-B)** | - | **best measured model on both protocols** |
+| `hybrid_final` **as shipped** (alpha 2.0) | 0.0081 | 0.0041 | 0.7303 | 0.2629 (cold-B) | 0.6682 | personalised; gives up most of the warm score |
+
+### Ablations of the content term (cold, same hyperparameters as `bpr_content`)
+
+| Variant | cold HR@10 | cold NDCG@10 | reading |
+| --- | --- | --- | --- |
+| ingredients only | 0.1489 | 0.0732 | weaker than tags alone |
+| tags only | 0.1752 | 0.0821 | tags carry more cold-start signal |
+| both (`bpr_content`) | 0.1833 | 0.0913 | complementary |
+| sum / sqrt(n) pooling instead of mean | 0.1877 | 0.0934 | marginally better on cold, worse on warm; mean kept |
+
+### Everything else that was tried
+
+| Change | Effect | Adopted |
+| --- | --- | --- |
+| **Nearest liked recipes (top-10) instead of one averaged profile** | cold-B HR@10 0.2402 -> **0.2627** (paired CI excludes 0); all of it from users with >20 likes, provably identical for users with <=10 | **yes** |
+| log(1 + likes) instead of raw like count | warm NDCG@10 0.0125 -> 0.0129, pairwise 0.739 -> 0.760 | **yes** |
+| Nutrition + log(minutes) block, weight 0.1 | cold-A NDCG@10 +0.0005 (rounding level); at weight 1.0 it costs 0.035 and pushes lists back to popular recipes | yes (negligible) |
+| Word2Vec soft ingredient matching, weight 0.25 | cold neutral, pairwise +0.0017; at weight 1.0 costs 0.0070 NDCG@10, at 2.0 costs 0.0250 | yes, at 0.25 only |
+| Word2Vec near-matches in the *explanations* | 23 of 60 recommendations gain a useful reason ("pasta sauce (like marinara sauce)") | **yes** |
+| Weighting 5-star positives above 4-star | no consistent effect over 3 weights | no |
+| Recency-weighting the user's likes | cold-A NDCG@10 0.1212 -> 0.1048 as decay 1.0 -> 0.8 | no |
+| Capping the profile to N most recent likes | cold-A 0.1212 -> 0.0965 as cap None -> 5 | no |
+| Per-user blend weight by history length | cannot affect cold at all; slightly worse on warm | no |
+| Ingredient/tag block re-weighting, all-vs-core ingredients, BM25/sqrt IDF, vocabulary pruning | current handling already optimal on every axis; **removing IDF costs 16% of cold NDCG@10** | no change |
+| Relaxed "same dish" scoring by recipe name | lifts every model ~5-7% relative, **ranking unchanged**; only 23% of held-out recipes have any partner | no (diagnostic) |
+
+### What the table says
+
+1. **The content term is what makes cold start work.** `bpr` is at chance on new recipes (pairwise 0.500); adding ingredients and tags roughly doubles HR@10. This is the clean, seed-stable win and the headline result.
+2. **Nothing trained beat popularity on warm until popularity was put *inside* the model.** `bpr` and `bpr_content` both sit just below it; the blend that adds a popularity prior to content similarity is the first thing to clear it (0.0266 vs 0.0239).
+3. **The best cold-start signal was never learned.** An unlearned TF-IDF cosine (`content_only`) beats the learned content term on cold items. The value came from the features, not from the learning.
+4. **Almost every "improvement" idea failed**, and the failures are consistent: anything that raised warm accuracy moved the model toward recommending globally popular recipes (BPR fills 96% of its slots with the 50 most-liked recipes), and anything that made recommendations personal lowered warm accuracy. The shipped model deliberately takes the personal end of that trade.
+5. **The low warm numbers are not a metric artefact.** Relaxing the definition of a correct answer lifted every model by a few percent and changed no verdict.
+
+---
+
+---
+
 ## 1. Data (2026-11-23)
 
 Rebuilt from raw with Shivam's pipeline. The splits match `docs/split_summary.md` exactly, and the leakage checks passed.
@@ -578,3 +634,66 @@ In both, the dish's defining character lives in a spice blend that `shared/text.
 - `task2_recsys/make_figures.py` precomputes the plot data (HR@k curves, buckets, genre check). The final model's warm curve uses a 4,000-user sample because it scores one user at a time; stated in the notebook.
 - Still to do: notebook execution check, telling Aditya about the non-standard names (`bpr_content_sqrtn`, `item_knn`, `hybrid_*`, `hybrid_final`, experiment `cold_b`) and Shivam about the cold-half tuning workaround, the optional rating-prediction task, and the video.
 - Nothing has been committed to git.
+
+### 2026-11-26: is the warm metric too strict? relaxed ("same dish") relevance - NEGATIVE result
+New repo file `task2_recsys/relaxed_eval.py` (`python -m task2_recsys.relaxed_eval`), rows in `results/task2_relaxed_eval.json`, 3 new unit tests (24 pass in `task2_recsys/tests`).
+
+**The question.** Warm is leave-one-out with exactly ONE relevant item, so recommending a near-duplicate of the held-out recipe scores zero. If that strictness is what keeps warm HR@10 near 0.024 for everything, then relaxing relevance should lift the numbers and might change which model wins.
+
+**The rule, and why it comes from names.** Two recipes count as the same dish when the Jaccard overlap of their name tokens is **>= 0.70**, after dropping filler (articles, prepositions, `s`, and the self-praise/convenience words Food.com titles are full of: `best`, `easy`, `ever`, `homemade`, `quick`). Relaxed HR@k = 1 if ANY member of A(h) = {held-out item} u {same-dish items} is in the top k. **Relevance must not use the features the models rank with** (core ingredient ids, tag ids, nutrition, minutes): if it did, the content models would win by construction. Recipe names are the one rich signal no Task 2 model reads. Everything else is the existing warm protocol: test split, mask train positives + the validation item + cold items, ties broken at random with seed 258, and a masked same-dish item can never be credited. 4,000-user sample (the same sample `make_figures.py` uses), because the blend scores one user at a time; all four models run on the same users, so the comparison is paired. 15 min.
+
+**Threshold choice.** 0.70 was picked by reading accepted/rejected pairs at four thresholds (all in the JSON):
+
+| tau | mean \|A(h)\| | median | held-out items with any partner | accepts | rejects |
+| --- | ---: | ---: | ---: | --- | --- |
+| 0.5 | 10.61 | 4 | 77.9% | `chicken enchilada pasta` <-> `chicken pasta bake`; `true lemon chicken` <-> `greek lemon chicken` | `amish friendship bread and starter` <-> `amish white bread` (0.40) |
+| 0.6 | 3.71 | 2 | 51.6% | `french dip roast beef for the crock pot` <-> `kittencal s crock pot french dip roast`; `pumpkin and black bean soup` <-> `sheila s black bean soup` | `chilies corn muffins` <-> `dot s corn muffins` (0.50) |
+| **0.7 (chosen)** | **1.58** | **1** | **23.2%** | `breakfast tater tot casserole` <-> `tater tot breakfast casserole` (1.00); `garlic lemon chicken breasts` <-> `lemon garlic chicken breasts` (1.00); `leftover ham cabbage casserole` <-> `leftover ham casserole` (0.75) | `chilies corn muffins` <-> `corn muffins` (0.67); `classic cream scones` <-> `cream tea scones` (0.67) |
+| 0.8 | 1.22 | 1 | 11.7% | `best banana bread` <-> `best banana bread ever` (1.00) | `amish friendship bread and starter` <-> `amish friendship starter` (0.75) |
+
+0.5 is clearly too loose (`chicken enchilada pasta` and `chicken pasta bake` are not the same dish; a typical acceptance set swells to 10.6 items, which inflates any score). 0.6 still accepts things like `brunswick stew for your crock pot` for a held-out `crock pot beef stew`. 0.7 accepts word-order variants and sub-titled duplicates and rejects same-base-dish-different-dish cases, which is the behaviour we want. **The sensitivity of the headline numbers to tau was not measured** - only tau 0.70 was evaluated against the models - so "the conclusion holds at 0.5 and 0.6 too" is a hypothesis, not a result.
+
+**Results** (4,000 users, test split, means over 3 seeds for bpr / bpr_content; strict column is this file's usual metric recomputed on this sample):
+
+| Model | strict HR@1 | strict HR@5 | strict HR@10 | strict HR@20 | strict HR@50 | relaxed HR@1 | relaxed HR@5 | **relaxed HR@10** | relaxed HR@20 | relaxed HR@50 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| popularity | 0.0027 | 0.0160 | 0.0253 | 0.0447 | 0.0790 | 0.0027 | 0.0160 | **0.0267** | 0.0475 | 0.0843 |
+| bpr | 0.0028 | 0.0138 | 0.0250 | 0.0413 | 0.0708 | 0.0033 | 0.0148 | **0.0267** | 0.0440 | 0.0753 |
+| bpr_content | 0.0029 | 0.0134 | 0.0244 | 0.0401 | 0.0727 | 0.0031 | 0.0144 | **0.0258** | 0.0432 | 0.0775 |
+| shipped blend (log-pop + 2.0 x content) | 0.0018 | 0.0073 | 0.0112 | 0.0195 | 0.0348 | 0.0018 | 0.0075 | **0.0118** | 0.0205 | 0.0382 |
+
+Mean acceptance-set size **1.58** (median 1), identical for all four models by construction.
+
+Paired bootstrap against popularity, same users, under both metrics:
+
+| Model | metric | difference vs popularity | 95% CI | excludes 0 |
+| --- | --- | ---: | --- | --- |
+| bpr | strict HR@10 | -0.0003 | [-0.0032, +0.0028] | no |
+| bpr | relaxed HR@10 | -0.0001 | [-0.0031, +0.0032] | no |
+| bpr_content | strict HR@10 | -0.0008 | [-0.0037, +0.0022] | no |
+| bpr_content | relaxed HR@10 | -0.0009 | [-0.0038, +0.0021] | no |
+| blend | strict HR@10 | -0.0140 | [-0.0198, -0.0087] | **yes** |
+| blend | relaxed HR@10 | -0.0150 | [-0.0208, -0.0095] | **yes** |
+
+Examples that score 0 strictly and 1 relaxed (from the JSON; bpr_content is seed 1):
+- held out: `the best banana bread` | credited: `banana banana bread` (rank 8, J=1.00)
+- held out: `best banana bread` | credited: `banana banana bread` (rank 3, J=1.00)
+- held out: `homemade chicken pot pie` | credited: `delicious chicken pot pie` (rank 4, J=1.00)
+- held out: `best ever chocolate chip cookies` | credited: `easy chocolate chip oatmeal cookies` (rank 7, J=0.75, blend)
+
+**What the numbers support.**
+- **Relaxing relevance does not rescue the warm numbers.** HR@10 rises by +0.0014 for popularity, +0.0017 for bpr, +0.0014 for bpr_content, +0.0006 for the blend: a 5 to 7% relative lift on a number that is 0.025. The warm task stays hard after relaxation; the headline is not an artifact of counting only one item.
+- **The model ranking does not change at all.** popularity, bpr and bpr_content remain statistically indistinguishable (both paired CIs straddle 0 under both metrics, and the point differences barely move: -0.0008 to -0.0009 for bpr_content). The shipped blend remains significantly *worse* than popularity, and relaxation makes its deficit marginally larger (-0.0140 strict to -0.0150 relaxed), not smaller. So the earlier correction in this file stands: the blend's warm deficit is real and is not a measurement artifact.
+- **The lift grows slowly with k** (at HR@50 popularity gains +0.0053, bpr_content +0.0048), which is what a small acceptance set predicts: more slots, more chances to catch a duplicate.
+- **Why the lift is small is explained by the data, not by the models**: only **23.2%** of held-out recipes have any same-dish partner in the 37,851-item catalogue at tau 0.70, so for 77% of users relaxed is *identical* to strict by construction. The ceiling on this experiment was set before any model was scored.
+- The example that motivated the whole experiment is **not** credited by this rule: `soft batch chocolate chip cookies` vs `ooey gooey chewy chocolate chip cookies` has name Jaccard **0.375**, below every threshold tried. The rule credits tight duplicates (word-order swaps, sub-titles), not the looser "same kind of cookie" case. That is a real limitation of a name-token rule, and it means this experiment tested a narrower version of the hypothesis than the one that prompted it.
+
+**Hypotheses (NOT tested).** (1) A looser rule (tau 0.5 or 0.6) would lift every model more but still not reorder them, because the lift was model-neutral at 0.7. (2) The warm numbers are low for the ordinary reason - 37,851 candidates, a median of 7 likes per user, and one correct answer - rather than because of metric strictness.
+
+**Caveats.**
+- **Acceptance-set size is the number to read first:** mean 1.58, median 1. A looser rule raises every score trivially; the 0.5 row above would have put mean \|A\| at 10.6, and any gain there would mostly be an artifact of set size.
+- **Name tokens correlate with ingredients.** `chocolate chip cookies` literally contains two ingredient words. The models never see names, so this is not the circular case of grading a model with its own features, but it is **not a clean separation either**: a name-based rule still mildly favours content-based models. The write-up must say that rather than claim independence. (In the event it did not help the content models here - they still lost to popularity - so the residual bias did not change the verdict.)
+- **`pairs.parquet` was considered as a second, independent relevance source and dropped.** Coverage sanity line: 22,881 of the 37,851 Task 2 items (60.4%) appear somewhere in the 6.9M pair rows, but only **20,811 pair rows (0.3%)** link two Task 2 items, so most of that coverage points at recipes outside this catalogue. It is also not independent of the name rule: RecipePairs was itself built with a name-IoU >= 0.5 filter plus dietary/nutrition categories, and nutrition *is* a model feature via the blend's `nut_weight`.
+- 4,000-user sample, not all 16,021, because the blend scores one user at a time. The strict HR@10 on this sample (popularity 0.0253, bpr 0.0250, bpr_content 0.0244) is close to the full-population test numbers reported earlier (0.0239 / 0.0221 / 0.0222) but not identical; the comparison inside this table is paired and therefore fine, the comparison against the earlier table is not.
+- Tie breaking is re-drawn in this script rather than reusing `evaluate_warm`'s draw sequence, so the strict column can differ from a rerun of `evaluate_warm` by tie-break noise.
+- Only tau 0.70 was scored against the models. The threshold table measures set sizes and shows example pairs; it does not measure how the model comparison moves with tau.
