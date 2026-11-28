@@ -39,11 +39,11 @@ STANDARD_NAMES = {
         "metric": {"hr@10", "ndcg@10", "pairwise_acc", "mse"},     # plus hr@k for any k
     },
     "task3": {
-        "experiment": {"swap_pred", "nutrition_reg", "effect_validation", "health_gain", "textgen"},
+        "experiment": {"swap_pred", "nutrition_reg", "effect_validation", "health_gain", "textgen", "alignment"},
         "model": {"freq_swap", "pmi", "ctx_scorer", "mean_nutrition", "ridge", "gbm", "mlp",
-                  "word_replace", "seq2seq"},
+                  "word_replace", "seq2seq", "ctx_logreg", "ctx_mlp", "matched"},
         "metric": {"hr@1", "hr@5", "hr@10", "mrr", "precision@k", "recall@k", "mse", "r2",
-                   "sign_agreement", "corr", "mean_gain", "rouge", "bleu"},
+                   "sign_agreement", "corr", "mean_gain", "rouge", "bleu", "precision"},
     },
 }
 

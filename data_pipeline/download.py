@@ -1,13 +1,8 @@
 """Download the two raw datasets into ``data/raw/``.
-
-Food.com Recipe & Review Data -- Kaggle ``shuyangli94/food-com-recipes-and-user-interactions``,
-collected for Majumder et al., EMNLP 2019. Needs a Kaggle API token.
-
-RecipePairs 1.5.0 -- Hugging Face ``lishuyang/recipepairs``, released with
-Li et al., EMNLP 2022. Public, no credentials.
-
-Files already present are skipped, and nothing under ``data/raw/`` is edited
-afterwards. Run ``--only pairs`` to fetch the public half without a Kaggle token.
+Usage
+-----
+    python -m data_pipeline.download            # both sources
+    python -m data_pipeline.download --only pairs
 """
 
 import argparse
