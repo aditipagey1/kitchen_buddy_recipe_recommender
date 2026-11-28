@@ -22,6 +22,13 @@ _foodcom = _foodcom[~_foodcom.index.isin(_ingredients.index)]
 _ingredients = pd.concat([_ingredients, _foodcom])
 
 
+def warm_up() -> None:
+    """Called once by the app at startup. The models and tables load at import, so this
+    runs one real query to fail now, not on the first click."""
+    first = _ingredients.index[0]
+    suggest_swaps(first, top_k=1)
+
+
 def suggest_swaps(recipe_id: int, targets: dict | None = None, top_k: int = 5,
                   diet: list[str] | None = None) -> list[dict]:
     """Each dict: {"ingredient_from", "ingredient_to", "plausibility",

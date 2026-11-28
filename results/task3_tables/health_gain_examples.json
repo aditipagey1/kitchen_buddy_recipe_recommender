@@ -2,27 +2,27 @@
  {
   "profile":"low_calorie",
   "recipe_id":170836,
-  "ingredient_from":"craisin",
-  "ingredient_to":"raisin",
-  "plausibility":0.1415295899,
+  "ingredient_from":"sour cream",
+  "ingredient_to":"lowfat sour cream",
+  "plausibility":0.1093222573,
   "effect":{
-   "calories":-157.1259765625,
-   "total_fat_pdv":-3.8148231506,
-   "sugar_pdv":-48.6132049561,
-   "sodium_pdv":-0.5882663727,
-   "protein_pdv":-1.4093494415,
-   "sat_fat_pdv":-6.4297142029,
-   "carbs_pdv":-3.582195282
+   "calories":-242.0530700684,
+   "total_fat_pdv":-24.2150402069,
+   "sugar_pdv":-52.2510375977,
+   "sodium_pdv":-2.3750991821,
+   "protein_pdv":-3.4967441559,
+   "sat_fat_pdv":-34.2389297485,
+   "carbs_pdv":-5.0071029663
   },
-  "gain":0.3733640071,
-  "score":0.0528420548
+  "gain":0.5751684485,
+  "score":0.0628787131
  },
  {
   "profile":"low_calorie",
   "recipe_id":178048,
   "ingredient_from":"vanilla",
   "ingredient_to":"vanilla extract",
-  "plausibility":0.2421052158,
+  "plausibility":0.4384376407,
   "effect":{
    "calories":-37.1967163086,
    "total_fat_pdv":-2.9058265686,
@@ -33,32 +33,32 @@
    "carbs_pdv":-1.4624662399
   },
   "gain":0.0883871359,
-  "score":0.0213989866
+  "score":0.0387522473
  },
  {
   "profile":"low_calorie",
   "recipe_id":165618,
-  "ingredient_from":"butter",
-  "ingredient_to":"unsalted butter",
-  "plausibility":0.1143994257,
+  "ingredient_from":"onion",
+  "ingredient_to":"scallion",
+  "plausibility":0.0472300686,
   "effect":{
-   "calories":-31.8477737427,
-   "total_fat_pdv":-2.9774449348,
-   "sugar_pdv":-3.7194591522,
-   "sodium_pdv":-5.4292470932,
-   "protein_pdv":-1.2629175186,
-   "sat_fat_pdv":-5.4037944794,
-   "carbs_pdv":-1.3397338867
+   "calories":-22.5872497559,
+   "total_fat_pdv":-0.6884393692,
+   "sugar_pdv":-3.1923766136,
+   "sodium_pdv":-1.6401209831,
+   "protein_pdv":-0.7995786667,
+   "sat_fat_pdv":-1.0949668884,
+   "carbs_pdv":-0.4880990982
   },
-  "gain":0.0756769357,
-  "score":0.008657398
+  "gain":0.0536720042,
+  "score":0.0025349324
  },
  {
   "profile":"low_calorie",
   "recipe_id":108350,
   "ingredient_from":"cooking oil",
   "ingredient_to":"vegetable oil",
-  "plausibility":0.2825014889,
+  "plausibility":0.3077825904,
   "effect":{
    "calories":-26.666305542,
    "total_fat_pdv":-0.6952590942,
@@ -69,32 +69,32 @@
    "carbs_pdv":-0.738319397
   },
   "gain":0.0633646893,
-  "score":0.0179006191
+  "score":0.0195025482
  },
  {
   "profile":"low_calorie",
   "recipe_id":269601,
-  "ingredient_from":"granulated sugar",
-  "ingredient_to":"sugar",
-  "plausibility":0.7189410925,
+  "ingredient_from":"vanilla powder",
+  "ingredient_to":"vanilla extract",
+  "plausibility":0.1954379529,
   "effect":{
-   "calories":-4.7310333252,
-   "total_fat_pdv":0.0993096828,
-   "sugar_pdv":-14.3588218689,
-   "sodium_pdv":-0.087577343,
-   "protein_pdv":-0.0557250977,
-   "sat_fat_pdv":0.1138113737,
-   "carbs_pdv":-1.4994521141
+   "calories":-22.2634048462,
+   "total_fat_pdv":0.3243516684,
+   "sugar_pdv":-16.6429748535,
+   "sodium_pdv":-1.2113614082,
+   "protein_pdv":0.332464695,
+   "sat_fat_pdv":0.4023343325,
+   "carbs_pdv":-0.8721542358
   },
-  "gain":0.0112419194,
-  "score":0.0080822778
+  "gain":0.0529024813,
+  "score":0.0103391527
  },
  {
   "profile":"low_calorie",
   "recipe_id":10170,
   "ingredient_from":"ginger powder",
   "ingredient_to":"ginger",
-  "plausibility":0.2216481119,
+  "plausibility":0.439178288,
   "effect":{
    "calories":-77.3101501465,
    "total_fat_pdv":-5.6269245148,
@@ -105,14 +105,14 @@
    "carbs_pdv":-2.6314659119
   },
   "gain":0.1837049995,
-  "score":0.0407178663
+  "score":0.0806792472
  },
  {
   "profile":"low_calorie",
   "recipe_id":92466,
   "ingredient_from":"buttermilk",
   "ingredient_to":"lowfat buttermilk",
-  "plausibility":0.0592976287,
+  "plausibility":0.2536007166,
   "effect":{
    "calories":-151.3741720581,
    "total_fat_pdv":-9.2326260567,
@@ -123,14 +123,14 @@
    "carbs_pdv":-6.3234944344
   },
   "gain":0.359696523,
-  "score":0.0213291509
+  "score":0.091219296
  },
  {
   "profile":"low_calorie",
   "recipe_id":250143,
   "ingredient_from":"pecan half",
   "ingredient_to":"pecan",
-  "plausibility":0.3049535453,
+  "plausibility":0.3587498963,
   "effect":{
    "calories":-101.9265441895,
    "total_fat_pdv":-5.8209838867,
@@ -141,32 +141,32 @@
    "carbs_pdv":-2.0749969482
   },
   "gain":0.2421986727,
-  "score":0.0738593439
+  "score":0.0868887487
  },
  {
   "profile":"low_calorie",
   "recipe_id":361257,
-  "ingredient_from":"onion",
-  "ingredient_to":"pepper",
-  "plausibility":0.0986631587,
+  "ingredient_from":"beef",
+  "ingredient_to":"turkey",
+  "plausibility":0.0387135409,
   "effect":{
-   "calories":-68.7508239746,
-   "total_fat_pdv":-3.9680976868,
-   "sugar_pdv":-4.6494894028,
-   "sodium_pdv":1.1525344849,
-   "protein_pdv":-2.7902526855,
-   "sat_fat_pdv":-5.588470459,
-   "carbs_pdv":-1.1628141403
+   "calories":-165.0880737305,
+   "total_fat_pdv":-18.627779007,
+   "sugar_pdv":-0.9595117569,
+   "sodium_pdv":-4.9523506165,
+   "protein_pdv":-7.6628646851,
+   "sat_fat_pdv":-27.0303077698,
+   "carbs_pdv":-0.8037862778
   },
-  "gain":0.1633662599,
-  "score":0.0161182312
+  "gain":0.3922836063,
+  "score":0.0151866874
  },
  {
   "profile":"low_calorie",
   "recipe_id":71982,
   "ingredient_from":"butter",
   "ingredient_to":"unsalted butter",
-  "plausibility":0.2513257861,
+  "plausibility":0.1093002185,
   "effect":{
    "calories":-27.3515197754,
    "total_fat_pdv":-3.3068717003,
@@ -177,14 +177,14 @@
    "carbs_pdv":-0.9348147392
   },
   "gain":0.0649929009,
-  "score":0.0163343919
+  "score":0.0071037383
  },
  {
   "profile":"low_sugar",
   "recipe_id":28126,
   "ingredient_from":"onion",
   "ingredient_to":"scallion",
-  "plausibility":0.0565730482,
+  "plausibility":0.0569942892,
   "effect":{
    "calories":-17.4252471924,
    "total_fat_pdv":-0.4971437454,
@@ -195,32 +195,32 @@
    "carbs_pdv":-0.9355316162
   },
   "gain":0.0254305175,
-  "score":0.0014386819
+  "score":0.0014493943
  },
  {
   "profile":"low_sugar",
   "recipe_id":88378,
-  "ingredient_from":"breadcrumb",
-  "ingredient_to":"bread",
-  "plausibility":0.1807534844,
+  "ingredient_from":"egg",
+  "ingredient_to":"egg white",
+  "plausibility":0.0374910943,
   "effect":{
-   "calories":26.4708557129,
-   "total_fat_pdv":-0.1241664886,
-   "sugar_pdv":-2.2094635963,
-   "sodium_pdv":2.4443340302,
-   "protein_pdv":2.2295436859,
-   "sat_fat_pdv":0.756772995,
-   "carbs_pdv":0.9948291779
+   "calories":-54.8541030884,
+   "total_fat_pdv":-8.7473096848,
+   "sugar_pdv":-1.1424002647,
+   "sodium_pdv":-3.637503624,
+   "protein_pdv":-5.0955686569,
+   "sat_fat_pdv":-8.0391225815,
+   "carbs_pdv":-0.6608963013
   },
-  "gain":0.0163018514,
-  "score":0.0029466164
+  "gain":0.008428851,
+  "score":0.0003160068
  },
  {
   "profile":"low_sugar",
   "recipe_id":474614,
   "ingredient_from":"sugar",
   "ingredient_to":"sugar substitute",
-  "plausibility":0.2032547742,
+  "plausibility":0.2191507369,
   "effect":{
    "calories":-159.672732108,
    "total_fat_pdv":-1.0470133168,
@@ -231,14 +231,14 @@
    "carbs_pdv":-12.8874852317
   },
   "gain":0.7716758334,
-  "score":0.1568467973
+  "score":0.1691133276
  },
  {
   "profile":"low_sugar",
   "recipe_id":134266,
   "ingredient_from":"cheese product",
   "ingredient_to":"cheddar",
-  "plausibility":0.6063454747,
+  "plausibility":0.684094727,
   "effect":{
    "calories":30.3704223633,
    "total_fat_pdv":1.6702537537,
@@ -249,14 +249,14 @@
    "carbs_pdv":-0.3265390396
   },
   "gain":0.048318054,
-  "score":0.0292974334
+  "score":0.033054126
  },
  {
   "profile":"low_sugar",
   "recipe_id":231688,
   "ingredient_from":"unsalted butter",
   "ingredient_to":"butter",
-  "plausibility":0.4456888139,
+  "plausibility":0.4444502294,
   "effect":{
    "calories":-47.1081848145,
    "total_fat_pdv":-4.3633146286,
@@ -267,14 +267,14 @@
    "carbs_pdv":-0.6652956009
   },
   "gain":0.0030309286,
-  "score":0.001350851
+  "score":0.0013470969
  },
  {
   "profile":"low_sugar",
   "recipe_id":47096,
   "ingredient_from":"sugar",
   "ingredient_to":"sugar substitute",
-  "plausibility":0.2305533588,
+  "plausibility":0.2329615951,
   "effect":{
    "calories":-155.2180087498,
    "total_fat_pdv":-0.1882741792,
@@ -285,14 +285,14 @@
    "carbs_pdv":-12.3036062377
   },
   "gain":1.0036378429,
-  "score":0.2313920757
+  "score":0.2338090728
  },
  {
   "profile":"low_sugar",
   "recipe_id":436903,
   "ingredient_from":"sugar",
   "ingredient_to":"sugar substitute",
-  "plausibility":0.227418527,
+  "plausibility":0.2354762554,
   "effect":{
    "calories":-155.1502559117,
    "total_fat_pdv":-1.6462643487,
@@ -303,14 +303,14 @@
    "carbs_pdv":-11.6345264571
   },
   "gain":0.9001759962,
-  "score":0.2047166991
+  "score":0.2119700728
  },
  {
   "profile":"low_sugar",
   "recipe_id":115081,
   "ingredient_from":"mango",
   "ingredient_to":"kiwi fruit",
-  "plausibility":0.0219976585,
+  "plausibility":0.0451261662,
   "effect":{
    "calories":-43.1524124146,
    "total_fat_pdv":-0.7682226896,
@@ -321,14 +321,14 @@
    "carbs_pdv":-2.8502397537
   },
   "gain":0.2776669543,
-  "score":0.0061080228
+  "score":0.0125300451
  },
  {
   "profile":"low_sugar",
   "recipe_id":483514,
   "ingredient_from":"onion",
   "ingredient_to":"scallion",
-  "plausibility":0.0384223461,
+  "plausibility":0.0541429892,
   "effect":{
    "calories":-23.4005737305,
    "total_fat_pdv":-1.1811962128,
@@ -339,14 +339,14 @@
    "carbs_pdv":-1.2644219398
   },
   "gain":0.023675778,
-  "score":0.0009096789
+  "score":0.0012818774
  },
  {
   "profile":"low_sugar",
   "recipe_id":107333,
   "ingredient_from":"cool whip",
   "ingredient_to":"lowfat cool whip",
-  "plausibility":0.0925581306,
+  "plausibility":0.1527609825,
   "effect":{
    "calories":-241.3332366943,
    "total_fat_pdv":-19.9153556824,
@@ -357,14 +357,14 @@
    "carbs_pdv":-7.5974197388
   },
   "gain":0.4398962313,
-  "score":0.0407159728
+  "score":0.0671989805
  },
  {
   "profile":"low_sugar",
   "recipe_id":196593,
   "ingredient_from":"butter",
   "ingredient_to":"unsalted butter",
-  "plausibility":0.1486459225,
+  "plausibility":0.0187998116,
   "effect":{
    "calories":-32.4843093872,
    "total_fat_pdv":-2.7368228912,
@@ -375,14 +375,14 @@
    "carbs_pdv":-1.2829596877
   },
   "gain":0.0246373205,
-  "score":0.0036622372
+  "score":0.000463177
  },
  {
   "profile":"low_sugar",
   "recipe_id":53633,
   "ingredient_from":"granulated sugar",
   "ingredient_to":"sugar substitute",
-  "plausibility":0.5992763638,
+  "plausibility":0.5915823579,
   "effect":{
    "calories":-64.6462020874,
    "total_fat_pdv":-0.413279295,
@@ -393,14 +393,14 @@
    "carbs_pdv":-5.8157572746
   },
   "gain":0.44533998,
-  "score":0.2668817239
+  "score":0.2634552754
  },
  {
   "profile":"low_sugar",
   "recipe_id":82190,
   "ingredient_from":"mango",
   "ingredient_to":"lime",
-  "plausibility":0.0316436328,
+  "plausibility":0.0434229597,
   "effect":{
    "calories":-8.043800354,
    "total_fat_pdv":0.1969265938,
@@ -411,14 +411,14 @@
    "carbs_pdv":-3.9631593227
   },
   "gain":0.3411790533,
-  "score":0.0107961447
+  "score":0.0148150043
  },
  {
   "profile":"low_sugar",
   "recipe_id":334271,
   "ingredient_from":"granulated sugar",
   "ingredient_to":"sugar substitute",
-  "plausibility":0.3712019622,
+  "plausibility":0.5201946497,
   "effect":{
    "calories":-63.6292953491,
    "total_fat_pdv":-1.9610443115,
@@ -429,32 +429,32 @@
    "carbs_pdv":-4.4884786606
   },
   "gain":0.2500081549,
-  "score":0.0928035177
+  "score":0.1300529046
  },
  {
   "profile":"low_sugar",
   "recipe_id":75714,
-  "ingredient_from":"port wine",
-  "ingredient_to":"cognac",
-  "plausibility":0.0533192493,
+  "ingredient_from":"ice cream",
+  "ingredient_to":"vanilla extract",
+  "plausibility":0.0387678221,
   "effect":{
-   "calories":-58.5041046143,
-   "total_fat_pdv":1.888364315,
-   "sugar_pdv":-31.4226341248,
-   "sodium_pdv":-0.3631801605,
-   "protein_pdv":0.1119623184,
-   "sat_fat_pdv":1.717335701,
-   "carbs_pdv":-2.2526760101
+   "calories":-117.9653320312,
+   "total_fat_pdv":-5.1310925484,
+   "sugar_pdv":-36.5378341675,
+   "sodium_pdv":-1.570715189,
+   "protein_pdv":-3.2810356617,
+   "sat_fat_pdv":-7.2973299026,
+   "carbs_pdv":-4.662940979
   },
-  "gain":0.2318422958,
-  "score":0.0123616572
+  "gain":0.2695832349,
+  "score":0.0104511549
  },
  {
   "profile":"low_sugar",
   "recipe_id":318912,
   "ingredient_from":"sugar",
   "ingredient_to":"sugar substitute",
-  "plausibility":0.2290706038,
+  "plausibility":0.2345792502,
   "effect":{
    "calories":-123.6973998478,
    "total_fat_pdv":-0.1986305458,
@@ -465,14 +465,14 @@
    "carbs_pdv":-10.70828947
   },
   "gain":0.9112472841,
-  "score":0.2087399656
+  "score":0.2137597047
  },
  {
   "profile":"high_protein",
   "recipe_id":289738,
   "ingredient_from":"bottom round steak",
   "ingredient_to":"rump",
-  "plausibility":0.0921325162,
+  "plausibility":0.0799598023,
   "effect":{
    "calories":55.8593139648,
    "total_fat_pdv":6.0451583862,
@@ -483,50 +483,50 @@
    "carbs_pdv":-3.5186071396
   },
   "gain":0.6850530296,
-  "score":0.0631156593
+  "score":0.0547767048
  },
  {
   "profile":"high_protein",
   "recipe_id":85083,
-  "ingredient_from":"cheese",
-  "ingredient_to":"cheddar",
-  "plausibility":0.1652271301,
+  "ingredient_from":"bacon",
+  "ingredient_to":"ham",
+  "plausibility":0.0733583122,
   "effect":{
-   "calories":-30.7547912598,
-   "total_fat_pdv":-4.0335617065,
-   "sugar_pdv":-4.0850229263,
-   "sodium_pdv":-2.5483913422,
-   "protein_pdv":5.1778450012,
-   "sat_fat_pdv":-4.043056488,
-   "carbs_pdv":-1.2239494324
+   "calories":-65.0042114258,
+   "total_fat_pdv":-10.148355484,
+   "sugar_pdv":-1.930513382,
+   "sodium_pdv":0.4340515137,
+   "protein_pdv":9.0749816895,
+   "sat_fat_pdv":-9.1122665405,
+   "carbs_pdv":-1.3131732941
   },
-  "gain":0.1457187706,
-  "score":0.0240766943
+  "gain":0.2553948939,
+  "score":0.0187353384
  },
  {
   "profile":"high_protein",
   "recipe_id":50955,
-  "ingredient_from":"egg",
-  "ingredient_to":"egg white",
-  "plausibility":0.0536825322,
+  "ingredient_from":"pork",
+  "ingredient_to":"sparerib",
+  "plausibility":0.0121369958,
   "effect":{
-   "calories":-2.5977478027,
-   "total_fat_pdv":-0.7644062042,
-   "sugar_pdv":-0.0713863373,
-   "sodium_pdv":-0.8096923828,
-   "protein_pdv":5.91198349,
-   "sat_fat_pdv":-0.6605510712,
-   "carbs_pdv":-0.6393301487
+   "calories":449.5451660156,
+   "total_fat_pdv":50.897277832,
+   "sugar_pdv":0.5502362251,
+   "sodium_pdv":6.2625236511,
+   "protein_pdv":46.6340255737,
+   "sat_fat_pdv":51.518573761,
+   "carbs_pdv":-0.1040945053
   },
-  "gain":0.1663794427,
-  "score":0.0089316698
+  "gain":1.3124094815,
+  "score":0.0159287084
  },
  {
   "profile":"high_protein",
   "recipe_id":8416,
   "ingredient_from":"citrus peel",
   "ingredient_to":"lemon zest",
-  "plausibility":0.1058945581,
+  "plausibility":0.139815405,
   "effect":{
    "calories":95.5519104004,
    "total_fat_pdv":10.1434898376,
@@ -537,14 +537,14 @@
    "carbs_pdv":1.800825119
   },
   "gain":0.0535807076,
-  "score":0.0056739054
+  "score":0.0074914083
  },
  {
   "profile":"high_protein",
   "recipe_id":47096,
   "ingredient_from":"fruit jam",
   "ingredient_to":"apricot preserf",
-  "plausibility":0.0169690661,
+  "plausibility":0.0468317345,
   "effect":{
    "calories":57.8638458252,
    "total_fat_pdv":0.0326485634,
@@ -555,14 +555,14 @@
    "carbs_pdv":6.7064571381
   },
   "gain":0.0484876895,
-  "score":0.0008227908
+  "score":0.0022707626
  },
  {
   "profile":"high_protein",
   "recipe_id":71649,
   "ingredient_from":"butter",
   "ingredient_to":"margarine",
-  "plausibility":0.2198570818,
+  "plausibility":0.4146492183,
   "effect":{
    "calories":96.1184521484,
    "total_fat_pdv":7.6141975403,
@@ -573,14 +573,14 @@
    "carbs_pdv":4.8247914314
   },
   "gain":0.0729538935,
-  "score":0.0160394301
+  "score":0.0302502749
  },
  {
   "profile":"high_protein",
   "recipe_id":436903,
   "ingredient_from":"butter",
   "ingredient_to":"margarine",
-  "plausibility":0.0696660057,
+  "plausibility":0.3289430141,
   "effect":{
    "calories":98.928526001,
    "total_fat_pdv":6.7587030411,
@@ -591,32 +591,32 @@
    "carbs_pdv":4.9384789467
   },
   "gain":0.0526160813,
-  "score":0.0036655522
+  "score":0.0173076924
  },
  {
   "profile":"high_protein",
   "recipe_id":46287,
-  "ingredient_from":"sugar",
-  "ingredient_to":"granulated sugar",
-  "plausibility":0.1162925288,
+  "ingredient_from":"lime juice",
+  "ingredient_to":"lime",
+  "plausibility":0.2594859898,
   "effect":{
-   "calories":29.3089904785,
-   "total_fat_pdv":0.2057265639,
-   "sugar_pdv":25.6911468506,
-   "sodium_pdv":0.108350575,
-   "protein_pdv":0.3265039921,
-   "sat_fat_pdv":0.199794814,
-   "carbs_pdv":1.8509407043
+   "calories":11.9769897461,
+   "total_fat_pdv":0.1076713502,
+   "sugar_pdv":-9.0074615479,
+   "sodium_pdv":-0.0910363421,
+   "protein_pdv":0.2567682266,
+   "sat_fat_pdv":0.063766703,
+   "carbs_pdv":0.7742614746
   },
-  "gain":0.0091887185,
-  "score":0.0010685793
+  "gain":0.0072261627,
+  "score":0.001875088
  },
  {
   "profile":"high_protein",
   "recipe_id":41782,
   "ingredient_from":"butter",
   "ingredient_to":"margarine",
-  "plausibility":0.076399222,
+  "plausibility":0.3014708757,
   "effect":{
    "calories":132.3622570801,
    "total_fat_pdv":3.7291267395,
@@ -627,86 +627,86 @@
    "carbs_pdv":5.6771326065
   },
   "gain":0.1113868367,
-  "score":0.0085098677
+  "score":0.0335798872
  },
  {
   "profile":"high_protein",
   "recipe_id":366530,
-  "ingredient_from":"lemon extract",
-  "ingredient_to":"walnut",
-  "plausibility":0.0050288537,
+  "ingredient_from":"water",
+  "ingredient_to":"hot water",
+  "plausibility":0.0548445322,
   "effect":{
-   "calories":76.2972106934,
-   "total_fat_pdv":11.0132389069,
-   "sugar_pdv":-11.485332489,
-   "sodium_pdv":2.3839302063,
-   "protein_pdv":3.8766365051,
-   "sat_fat_pdv":6.8269867897,
-   "carbs_pdv":-1.0095148087
+   "calories":27.4686889648,
+   "total_fat_pdv":1.2930021286,
+   "sugar_pdv":13.8851547241,
+   "sodium_pdv":1.0755157471,
+   "protein_pdv":0.3655824661,
+   "sat_fat_pdv":1.5488891602,
+   "carbs_pdv":0.5458240509
   },
-  "gain":0.1090991919,
-  "score":0.0005486439
+  "gain":0.0102884941,
+  "score":0.0005642676
  },
  {
   "profile":"high_protein",
   "recipe_id":283381,
   "ingredient_from":"bacon",
-  "ingredient_to":"sausage",
-  "plausibility":0.0620218664,
+  "ingredient_to":"ham",
+  "plausibility":0.0677271038,
   "effect":{
-   "calories":85.5274047852,
-   "total_fat_pdv":13.7944660187,
-   "sugar_pdv":1.0340577364,
-   "sodium_pdv":13.6172447205,
-   "protein_pdv":11.004026413,
-   "sat_fat_pdv":18.2534484863,
-   "carbs_pdv":0.401963532
+   "calories":-15.8992767334,
+   "total_fat_pdv":-7.2161235809,
+   "sugar_pdv":0.2463427782,
+   "sodium_pdv":1.450422287,
+   "protein_pdv":5.6449012756,
+   "sat_fat_pdv":-7.5787734985,
+   "carbs_pdv":0.1369138956
   },
-  "gain":0.3096835073,
-  "score":0.0192071491
+  "gain":0.1588630161,
+  "score":0.010759332
  },
  {
   "profile":"high_protein",
   "recipe_id":33807,
   "ingredient_from":"tapioca flour",
-  "ingredient_to":"walnut",
-  "plausibility":0.0055707591,
+  "ingredient_to":"flour",
+  "plausibility":0.0058920248,
   "effect":{
-   "calories":161.9531402588,
-   "total_fat_pdv":7.6513447762,
-   "sugar_pdv":7.6369476318,
-   "sodium_pdv":0.5905632973,
-   "protein_pdv":6.3586149216,
-   "sat_fat_pdv":4.5561079979,
-   "carbs_pdv":1.2449121475
+   "calories":40.5484771729,
+   "total_fat_pdv":0.2398626506,
+   "sugar_pdv":-27.4953765869,
+   "sodium_pdv":1.2333478928,
+   "protein_pdv":3.0555255413,
+   "sat_fat_pdv":0.0791995078,
+   "carbs_pdv":3.0338869095
   },
-  "gain":0.1789488771,
-  "score":0.0009968811
+  "gain":0.0859908756,
+  "score":0.0005066604
  },
  {
   "profile":"high_protein",
   "recipe_id":344452,
-  "ingredient_from":"beef rib",
-  "ingredient_to":"rump",
-  "plausibility":0.0272012539,
+  "ingredient_from":"thyme",
+  "ingredient_to":"rosemary",
+  "plausibility":0.0890735164,
   "effect":{
-   "calories":-41.6449584961,
-   "total_fat_pdv":1.006565094,
-   "sugar_pdv":-3.8755264282,
-   "sodium_pdv":-1.4597816467,
-   "protein_pdv":29.9594841003,
-   "sat_fat_pdv":-1.146938324,
-   "carbs_pdv":-1.5723876953
+   "calories":196.1596069336,
+   "total_fat_pdv":7.5817070007,
+   "sugar_pdv":9.6971435547,
+   "sodium_pdv":6.8148803711,
+   "protein_pdv":11.7559585571,
+   "sat_fat_pdv":6.8429756165,
+   "carbs_pdv":2.0930175781
   },
-  "gain":0.8431421159,
-  "score":0.0229345228
+  "gain":0.3308449418,
+  "score":0.0294695224
  },
  {
   "profile":"high_protein",
   "recipe_id":361257,
   "ingredient_from":"beef",
   "ingredient_to":"chuck",
-  "plausibility":0.0172149744,
+  "plausibility":0.0232279506,
   "effect":{
    "calories":25.7010803223,
    "total_fat_pdv":-2.8346500397,
@@ -717,6 +717,6 @@
    "carbs_pdv":0.2241039276
   },
   "gain":0.2781204524,
-  "score":0.0047878365
+  "score":0.0064601681
  }
 ]

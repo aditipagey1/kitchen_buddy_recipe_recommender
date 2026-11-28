@@ -11,7 +11,7 @@ from shared.results import log_result
 from task3_swaps.config import INTERIM, MODELS, PROCESSED, RAW, SEED, pair_split
 
 MAX_CHANGES = 3     # keep pairs with at most this many removed and added ingredients
-MATCH_SIM = 0.5     # cosine threshold for matched swaps: 0.85 precision on the 100 hand-labelled alignments
+MATCH_SIM = 0.55    # cosine threshold for matched swaps: 0.84 precision on the 100 hand-labelled alignments (single-thread Word2Vec run)
 
 
 def load_recipes(columns=("id", "name", "ingredients", "categories")):
@@ -56,7 +56,7 @@ def train_embeddings(recipes, seed=SEED):
     """Word2Vec over ingredient lists. window=50 exceeds the longest list (41),
     so every ingredient sees every other one and list order does not matter."""
     return Word2Vec(recipes["ingredients"].map(list).tolist(), vector_size=100, window=50,
-                    min_count=1, sg=1, epochs=10, workers=4, seed=seed)
+                    min_count=1, sg=1, epochs=10, workers=1, seed=seed)
 
 
 def align(diffs, wv):
