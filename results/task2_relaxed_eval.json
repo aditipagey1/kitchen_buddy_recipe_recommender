@@ -1,0 +1,569 @@
+{
+ "protocol": {
+  "split": "test",
+  "relevance": "name-token Jaccard >= 0.7",
+  "masking": "train positives + validation item + cold items",
+  "tie_breaking": "uniform random, seed 258",
+  "n_users": 4000,
+  "user_sample": "the make_figures 4,000-user sample",
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "filler_tokens": [
+   "a",
+   "all",
+   "amazing",
+   "an",
+   "and",
+   "at",
+   "authentic",
+   "awesome",
+   "best",
+   "better",
+   "by",
+   "classic",
+   "delicious",
+   "easy",
+   "ever",
+   "favorite",
+   "favourite",
+   "for",
+   "from",
+   "good",
+   "great",
+   "homemade",
+   "in",
+   "is",
+   "it",
+   "made",
+   "make",
+   "me",
+   "my",
+   "no",
+   "not",
+   "of",
+   "on",
+   "or",
+   "own",
+   "perfect",
+   "quick",
+   "real",
+   "recipe",
+   "recipes",
+   "s",
+   "simple",
+   "style",
+   "super",
+   "than",
+   "that",
+   "the",
+   "these",
+   "this",
+   "those",
+   "to",
+   "ultimate",
+   "with",
+   "you",
+   "your",
+   "yummy"
+  ],
+  "blend": {
+   "alpha": 2.0,
+   "nut_weight": 0.1,
+   "emb_weight": 0.25,
+   "top_m": 10,
+   "pop": "log1p"
+  },
+  "caveat": "recipe names are never seen by any Task 2 model, but name tokens correlate with ingredients, so this rule still mildly favours content-based models"
+ },
+ "pairs_coverage": {
+  "task2_items": 37851,
+  "pair_rows": 6908697,
+  "task2_items_appearing_in_pairs_at_all": 22881,
+  "task2_items_appearing_in_pairs_at_all_share": 0.6045018625663787,
+  "pair_rows_with_both_ends_in_task2": 20811,
+  "note": "not evaluated; only 0.3% of the 6.9M pair rows link two Task 2 items"
+ },
+ "thresholds": {
+  "0.5": {
+   "mean_acceptance_size": 10.604504802914873,
+   "median_acceptance_size": 4.0,
+   "share_of_held_out_items_with_any_partner": 0.7790659158661809,
+   "accepted_examples": [
+    "chicken enchilada pasta  <->  chicken pasta bake  (J=0.50)",
+    "broccoli peanut salad  <->  cheddar broccoli salad  (J=0.50)",
+    "hamburger beef jerky  <->  homemade beef jerky  (J=0.67)",
+    "black bean  corn  and salsa dip  weight watchers  <->  black bean and corn salad   dip  (J=0.50)",
+    "maggie s minestrone soup  <->  minestrone soup with meat  (J=0.50)",
+    "true lemon chicken  <->  greek lemon chicken  (J=0.50)"
+   ],
+   "rejected_just_below": [
+    "amish friendship bread and starter  <->  starter for friendship fruitcake  (J=0.40)",
+    "amish friendship bread and starter  <->  lemon poppy seed amish friendship bread  (J=0.43)",
+    "amish friendship bread and starter  <->  sourdough bread and starter  (J=0.40)",
+    "amish friendship bread and starter  <->  friendship bread  with pudding  (J=0.40)",
+    "amish friendship bread and starter  <->  amish bread for the bread machine  (J=0.40)",
+    "amish friendship bread and starter  <->  amish white bread  (J=0.40)"
+   ]
+  },
+  "0.6": {
+   "mean_acceptance_size": 3.713481285193773,
+   "median_acceptance_size": 2.0,
+   "share_of_held_out_items_with_any_partner": 0.516396157668102,
+   "accepted_examples": [
+    "cinnamon potato rolls  <->  potato rolls  (J=0.67)",
+    "quick cinnamon coffee cake  <->  cinnamon chip applesauce coffee cake  (J=0.60)",
+    "oatmeal cottage cheese pancakes  <->  cottage cheese pancakes for 1  (J=0.75)",
+    "failproof french bread  bread machine  <->  bread machine french bread italian style  (J=0.60)",
+    "french dip roast beef for the crock pot  <->  kittencal s crock pot french dip roast  (J=0.71)",
+    "pumpkin and black bean soup  <->  sheila s black bean soup  (J=0.60)"
+   ],
+   "rejected_just_below": [
+    "amish friendship bread and starter  <->  amish bread  (J=0.50)",
+    "chilies corn muffins  <->  zucchini and corn muffins  (J=0.50)",
+    "chilies corn muffins  <->  corn with green chilies  (J=0.50)",
+    "chilies corn muffins  <->  perfect cornbread muffins with corn  (J=0.50)",
+    "chilies corn muffins  <->  easy and quick corn dog muffins  (J=0.50)",
+    "chilies corn muffins  <->  dot s corn muffins  (J=0.50)"
+   ]
+  },
+  "0.7": {
+   "mean_acceptance_size": 1.5829744948658495,
+   "median_acceptance_size": 1.0,
+   "share_of_held_out_items_with_any_partner": 0.23186485591255382,
+   "accepted_examples": [
+    "breakfast tater tot casserole  <->  tater tot breakfast casserole  (J=1.00)",
+    "baked macaroni with cheese and tomatoes  <->  easy baked macaroni   cheese  (J=0.75)",
+    "garlic lemon chicken breasts  <->  lemon garlic chicken breasts  (J=1.00)",
+    "baked macaroni with cheese and tomatoes  <->  homemade baked macaroni and cheese  (J=0.75)",
+    "leftover ham   cabbage casserole  <->  leftover ham casserole  (J=0.75)",
+    "microwave bread   butter pickles  <->  easy bread and butter pickles  (J=0.75)"
+   ],
+   "rejected_just_below": [
+    "amish friendship bread and starter  <->  quick amish friendship bread or muffins  no starter required  (J=0.67)",
+    "chilies corn muffins  <->  corn muffins  (J=0.67)",
+    "chilies corn muffins  <->  delicious corn muffins  (J=0.67)",
+    "chilies corn muffins  <->  favorite corn muffins  (J=0.67)",
+    "classic cream scones  <->  cream tea scones  (J=0.67)",
+    "classic cream scones  <->  mango cream scones  (J=0.67)"
+   ]
+  },
+  "0.8": {
+   "mean_acceptance_size": 1.2186154355746937,
+   "median_acceptance_size": 1.0,
+   "share_of_held_out_items_with_any_partner": 0.11725736999006293,
+   "accepted_examples": [
+    "chicken fried steak and gravy  <->  chicken fried steak w cream gravy  (J=0.80)",
+    "best banana bread  <->  best banana bread ever  (J=1.00)",
+    "easy pizza dough for bread machine  <->  pizza dough  for bread machine  (J=1.00)",
+    "the world s best bread machine pizza dough recipe  <->  awesome bread machine pizza dough  (J=0.80)",
+    "baked cinnamon apples  crock pot  <->  crock pot baked apples  (J=0.80)",
+    "oatmeal chocolate chip bars  <->  oatmeal butterscotch chocolate chip bars  (J=0.80)"
+   ],
+   "rejected_just_below": [
+    "amish friendship bread and starter  <->  amish friendship starter  (J=0.75)",
+    "amish friendship bread and starter  <->  quick amish friendship bread or muffins  no starter required  (J=0.67)",
+    "chilies corn muffins  <->  corn muffins  (J=0.67)",
+    "chilies corn muffins  <->  delicious corn muffins  (J=0.67)",
+    "chilies corn muffins  <->  favorite corn muffins  (J=0.67)",
+    "classic cream scones  <->  cream tea scones  (J=0.67)"
+   ]
+  }
+ },
+ "models": {
+  "popularity": {
+   "strict_hr@1": {
+    "value": 0.00275,
+    "ci": [
+     0.00125,
+     0.0045
+    ]
+   },
+   "strict_hr@5": {
+    "value": 0.016,
+    "ci": [
+     0.012,
+     0.02
+    ]
+   },
+   "strict_hr@10": {
+    "value": 0.02525,
+    "ci": [
+     0.0205,
+     0.03
+    ]
+   },
+   "strict_hr@20": {
+    "value": 0.04475,
+    "ci": [
+     0.03899375,
+     0.051
+    ]
+   },
+   "strict_hr@50": {
+    "value": 0.079,
+    "ci": [
+     0.07099375,
+     0.0875
+    ]
+   },
+   "relaxed_hr@1": {
+    "value": 0.00275,
+    "ci": [
+     0.00125,
+     0.0045
+    ]
+   },
+   "relaxed_hr@5": {
+    "value": 0.016,
+    "ci": [
+     0.012,
+     0.02
+    ]
+   },
+   "relaxed_hr@10": {
+    "value": 0.02675,
+    "ci": [
+     0.02175,
+     0.03175
+    ]
+   },
+   "relaxed_hr@20": {
+    "value": 0.0475,
+    "ci": [
+     0.04149375,
+     0.05400624999999999
+    ]
+   },
+   "relaxed_hr@50": {
+    "value": 0.08425,
+    "ci": [
+     0.07575,
+     0.09275625
+    ]
+   },
+   "acceptance_set_size": {
+    "value": 1.6845,
+    "ci": [
+     1.615475,
+     1.76575625
+    ]
+   }
+  },
+  "bpr": {
+   "strict_hr@1": {
+    "value": 0.002833333333333333,
+    "ci": [
+     0.00183125,
+     0.003916666666666666
+    ]
+   },
+   "strict_hr@5": {
+    "value": 0.013833333333333333,
+    "ci": [
+     0.011083333333333332,
+     0.016416666666666663
+    ]
+   },
+   "strict_hr@10": {
+    "value": 0.024999999999999998,
+    "ci": [
+     0.020997916666666668,
+     0.02875
+    ]
+   },
+   "strict_hr@20": {
+    "value": 0.041333333333333326,
+    "ci": [
+     0.036166666666666666,
+     0.04683333333333333
+    ]
+   },
+   "strict_hr@50": {
+    "value": 0.07083333333333333,
+    "ci": [
+     0.06366666666666666,
+     0.07783333333333332
+    ]
+   },
+   "relaxed_hr@1": {
+    "value": 0.003333333333333333,
+    "ci": [
+     0.0021666666666666666,
+     0.004583333333333333
+    ]
+   },
+   "relaxed_hr@5": {
+    "value": 0.014833333333333332,
+    "ci": [
+     0.012081249999999998,
+     0.017668749999999997
+    ]
+   },
+   "relaxed_hr@10": {
+    "value": 0.026666666666666665,
+    "ci": [
+     0.022666666666666665,
+     0.030835416666666664
+    ]
+   },
+   "relaxed_hr@20": {
+    "value": 0.044,
+    "ci": [
+     0.03866666666666666,
+     0.04958541666666666
+    ]
+   },
+   "relaxed_hr@50": {
+    "value": 0.07533333333333334,
+    "ci": [
+     0.06824791666666667,
+     0.08266666666666665
+    ]
+   },
+   "acceptance_set_size": {
+    "value": 1.6845,
+    "ci": [
+     1.615475,
+     1.76575625
+    ]
+   }
+  },
+  "bpr_content": {
+   "strict_hr@1": {
+    "value": 0.002916666666666666,
+    "ci": [
+     0.0016645833333333332,
+     0.00425
+    ]
+   },
+   "strict_hr@5": {
+    "value": 0.013416666666666664,
+    "ci": [
+     0.01025,
+     0.016416666666666663
+    ]
+   },
+   "strict_hr@10": {
+    "value": 0.024416666666666663,
+    "ci": [
+     0.020583333333333332,
+     0.028418749999999996
+    ]
+   },
+   "strict_hr@20": {
+    "value": 0.04008333333333333,
+    "ci": [
+     0.035081249999999994,
+     0.045420833333333334
+    ]
+   },
+   "strict_hr@50": {
+    "value": 0.07266666666666666,
+    "ci": [
+     0.06533333333333333,
+     0.08000833333333333
+    ]
+   },
+   "relaxed_hr@1": {
+    "value": 0.003083333333333333,
+    "ci": [
+     0.00175,
+     0.0045
+    ]
+   },
+   "relaxed_hr@5": {
+    "value": 0.014416666666666666,
+    "ci": [
+     0.01125,
+     0.017418749999999997
+    ]
+   },
+   "relaxed_hr@10": {
+    "value": 0.025833333333333333,
+    "ci": [
+     0.02175,
+     0.029999999999999995
+    ]
+   },
+   "relaxed_hr@20": {
+    "value": 0.04325,
+    "ci": [
+     0.03825,
+     0.048916666666666664
+    ]
+   },
+   "relaxed_hr@50": {
+    "value": 0.0775,
+    "ci": [
+     0.07041458333333332,
+     0.08541666666666665
+    ]
+   },
+   "acceptance_set_size": {
+    "value": 1.6845,
+    "ci": [
+     1.615475,
+     1.76575625
+    ]
+   }
+  },
+  "blend": {
+   "strict_hr@1": {
+    "value": 0.00175,
+    "ci": [
+     0.0005,
+     0.00325
+    ]
+   },
+   "strict_hr@5": {
+    "value": 0.00725,
+    "ci": [
+     0.00475,
+     0.01
+    ]
+   },
+   "strict_hr@10": {
+    "value": 0.01125,
+    "ci": [
+     0.008,
+     0.01475
+    ]
+   },
+   "strict_hr@20": {
+    "value": 0.0195,
+    "ci": [
+     0.01549375,
+     0.024
+    ]
+   },
+   "strict_hr@50": {
+    "value": 0.03475,
+    "ci": [
+     0.02975,
+     0.04
+    ]
+   },
+   "relaxed_hr@1": {
+    "value": 0.00175,
+    "ci": [
+     0.0005,
+     0.00325
+    ]
+   },
+   "relaxed_hr@5": {
+    "value": 0.0075,
+    "ci": [
+     0.005,
+     0.01025
+    ]
+   },
+   "relaxed_hr@10": {
+    "value": 0.01175,
+    "ci": [
+     0.008493750000000001,
+     0.01525
+    ]
+   },
+   "relaxed_hr@20": {
+    "value": 0.0205,
+    "ci": [
+     0.01625,
+     0.025
+    ]
+   },
+   "relaxed_hr@50": {
+    "value": 0.03825,
+    "ci": [
+     0.033,
+     0.04375
+    ]
+   },
+   "acceptance_set_size": {
+    "value": 1.6845,
+    "ci": [
+     1.615475,
+     1.76575625
+    ]
+   }
+  }
+ },
+ "paired_vs_popularity": {
+  "bpr": {
+   "strict_hr@10": {
+    "diff": -0.0002500000000000037,
+    "ci": [
+     -0.0032499999999999994,
+     0.00283333333333333
+    ],
+    "excludes_zero": false
+   },
+   "relaxed_hr@10": {
+    "diff": -8.333333333333456e-05,
+    "ci": [
+     -0.0030833333333333338,
+     0.003166666666666665
+    ],
+    "excludes_zero": false
+   }
+  },
+  "bpr_content": {
+   "strict_hr@10": {
+    "diff": -0.0008333333333333387,
+    "ci": [
+     -0.003668750000000002,
+     0.002166666666666664
+    ],
+    "excludes_zero": false
+   },
+   "relaxed_hr@10": {
+    "diff": -0.0009166666666666663,
+    "ci": [
+     -0.0037520833333333364,
+     0.002083333333333333
+    ],
+    "excludes_zero": false
+   }
+  },
+  "blend": {
+   "strict_hr@10": {
+    "diff": -0.014000000000000002,
+    "ci": [
+     -0.01975,
+     -0.008749999999999999
+    ],
+    "excludes_zero": true
+   },
+   "relaxed_hr@10": {
+    "diff": -0.015,
+    "ci": [
+     -0.020756250000000004,
+     -0.0095
+    ],
+    "excludes_zero": true
+   }
+  }
+ },
+ "examples": {
+  "popularity": [
+   "held out: the best banana bread | credited recommendation: banana banana bread (rank 7, name Jaccard 1.00)",
+   "held out: best banana bread | credited recommendation: banana banana bread (rank 8, name Jaccard 1.00)",
+   "held out: best banana bread | credited recommendation: banana banana bread (rank 7, name Jaccard 1.00)",
+   "held out: best banana bread | credited recommendation: banana banana bread (rank 8, name Jaccard 1.00)",
+   "held out: best banana bread | credited recommendation: banana banana bread (rank 8, name Jaccard 1.00)"
+  ],
+  "bpr_content": [
+   "held out: the best banana bread | credited recommendation: banana banana bread (rank 8, name Jaccard 1.00)",
+   "held out: best banana bread | credited recommendation: banana banana bread (rank 3, name Jaccard 1.00)",
+   "held out: best banana bread | credited recommendation: banana banana bread (rank 2, name Jaccard 1.00)",
+   "held out: homemade chicken pot pie | credited recommendation: delicious chicken pot pie (rank 4, name Jaccard 1.00)",
+   "held out: best banana bread | credited recommendation: banana banana bread (rank 4, name Jaccard 1.00)"
+  ],
+  "blend": [
+   "held out: best ever chocolate chip cookies | credited recommendation: easy chocolate chip oatmeal cookies (rank 7, name Jaccard 0.75)",
+   "held out: best banana bread | credited recommendation: banana banana bread (rank 2, name Jaccard 1.00)"
+  ]
+ }
+}

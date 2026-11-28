@@ -19,6 +19,10 @@ nbconvert
 tqdm
 pytest
 
+# Data download (data_pipeline/download.py)
+kaggle
+huggingface_hub
+
 # Stretch goal (text generation)
 transformers
 datasets
