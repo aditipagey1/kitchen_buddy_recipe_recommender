@@ -20,6 +20,18 @@ pip install -r requirements.txt
 
 Data and model files are **not** in git (too large). Download them from the team Google Drive into `data/` and `models/`.
 
+### Task 3 files (swaps)
+
+`task3_swaps/api.py` reads these files (not in git; get them from the team Drive):
+
+```
+models/task3/                          all files in the folder (47 MB)
+data/raw/recipepairs/recipes.parquet   Recipe Pairs recipe table
+data/processed/recipes.parquet         shared processed recipes (from data_pipeline.build_processed)
+```
+
+If one is missing, the first call to `suggest_swaps` raises an error that names the missing files, and the app falls back to its placeholder for swaps. To rebuild the Task 3 models instead of downloading them: `bash task3_swaps/run_all.sh` (about 50 minutes; also needs `data/raw/foodcom/`).
+
 Run everything **from the repo root** so imports like `from shared.metrics import ndcg_at_k` work. In notebooks (inside `notebooks/`), start with:
 
 ```python
