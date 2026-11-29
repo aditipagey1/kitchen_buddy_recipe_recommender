@@ -33,13 +33,30 @@ python -m data_pipeline.build_processed           # -> data/processed/        (5
 python -m data_pipeline.make_splits
 ```
 
+**Manual download (if the script fails or you have no Kaggle key).** Put the four files here by hand, then run the last two commands above (`build_processed`, `make_splits`):
+
+| File(s) | Source | Put in |
+| --- | --- | --- |
+| `RAW_recipes.csv`, `RAW_interactions.csv` | Kaggle: https://www.kaggle.com/datasets/shuyangli94/food-com-recipes-and-user-interactions (download, unzip, keep these two) | `data/raw/foodcom/` |
+| `pairs.parquet`, `recipes.parquet` | Hugging Face (no login): https://huggingface.co/datasets/lishuyang/recipepairs, Files tab | `data/raw/recipepairs/` |
+
+`python -m data_pipeline.download --only pairs` needs no credentials, so only Food.com needs a Kaggle account. The team Google Drive also holds a copy of `data/` and `models/`.
+
 #### 3. Trained models
 
 ```
 python -m task1_retrieval.embeddings
 ```
 
-That trains the ingredient Word2Vec, tunes tau, gamma and lambda on the validation queries, and saves the similarity matrix and the chosen settings into `models/task1/similarity.npz` and `config.json`.
+That takes about 50 minutes, and `python -m task1_retrieval.evaluate` about 40 more. Task 1 is the slow part: a full rebuild from raw data takes roughly 2 hours 15 minutes in all. It trains the ingredient Word2Vec, tunes tau, gamma and lambda on the validation queries, and saves the similarity matrix and the chosen settings into `models/task1/similarity.npz` and `config.json`.
+
+#### 4. Task 3 (swaps and nutrition)
+
+```
+bash task3_swaps/run_all.sh        # about 12 minutes on a GPU, after the data step above; rebuilds models/task3, results/task3_tables and the notebook
+```
+
+The 100 hand labels that set the alignment threshold are in `task3_swaps/labels/`; `pairs.py` copies them into `data/interim_task3/` on the first run. Nothing else to configure.
 
 ## Layout
 

@@ -1,5 +1,6 @@
 """Steps 1, 2 and 4: pair diffs, ingredient embeddings, and aligning diffs into swaps."""
 import ast
+import shutil
 
 import numpy as np
 import pandas as pd
@@ -8,7 +9,7 @@ from scipy.optimize import linear_sum_assignment
 
 from shared.metrics import bootstrap_ci
 from shared.results import log_result
-from task3_swaps.config import INTERIM, MODELS, PROCESSED, RAW, SEED, pair_split
+from task3_swaps.config import INTERIM, LABELS, MODELS, PROCESSED, RAW, SEED, pair_split
 
 MAX_CHANGES = 3     # keep pairs with at most this many removed and added ingredients
 MATCH_SIM = 0.55    # cosine threshold for matched swaps: 0.84 precision on the 100 hand-labelled alignments (single-thread Word2Vec run)
@@ -111,6 +112,8 @@ def main():
     swaps.to_parquet(PROCESSED / "task3_swaps.parquet")
     print(swaps["method"].value_counts())
     sheet = INTERIM / "alignment_label_sample.csv"
+    if not sheet.exists() and LABELS.exists():     # fresh clone: start from the committed hand labels
+        shutil.copy(LABELS, sheet)
     if not sheet.exists():      # never overwrite hand labels
         label_sample(swaps, recipes).to_csv(sheet, index=False)
     labels = pd.read_csv(sheet).dropna(subset=["correct"])
