@@ -2,9 +2,7 @@
 
     python -m task2_recsys.w2v        # trains and saves models/task2/ingredient_w2v.model
 
-Each recipe's ingredient list is one sentence, so ingredients used in the same kinds of recipes end
-up close together. This uses recipe CONTENT only, never interactions, so a cold recipe's ingredients
-are legitimately visible. Shivam trains an equivalent model for Task 1; swap to his when it lands.
+Each recipe's ingredient list is one sentence. Only recipe content is used, never interactions.
 """
 
 import numpy as np

@@ -1,11 +1,7 @@
-"""One evaluator for every Task 2 model, so all numbers use the same protocol.
+"""One evaluator for every Task 2 model.
 
-Warm protocol: for each user, score every item, mask cold items and the user's
-train positives (at test also the validation item), and rank the held-out item
-(ties broken randomly). Pairwise accuracy compares the held-out item with
-N_PAIR_NEG random unseen warm items.
-
-Cold protocol: rank the true cold item against its 99 fixed negatives.
+Warm: rank the held-out item over all warm items, masking train positives (and the val item at test).
+Cold: rank the true cold item against its 99 fixed negatives.
 """
 
 import numpy as np
@@ -72,13 +68,6 @@ def summarize(res, ks=HR_KS, with_ci=True) -> dict:
     per_user = {"ndcg@10": per_query_ndcg(ranks, 10), "pairwise_acc": pair,
                 **{f"hr@{k}": (ranks <= k).astype(float) for k in ks}}
     return {m: (float(v.mean()), bootstrap_ci(v) if with_ci else None) for m, v in per_user.items()}
-
-
-def summarize_buckets(res, data) -> dict:
-    """Same metrics, per user-activity bucket (warm protocol only)."""
-    buckets = data.user_bucket[res["users"]]
-    return {b: summarize({"ranks": res["ranks"][buckets == b], "pairwise": res["pairwise"][buckets == b]})
-            for b in ("light", "medium", "heavy")}
 
 
 def quick_ndcg10(model, data, users) -> float:

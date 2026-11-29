@@ -1,10 +1,7 @@
-"""Task 2 experiment driver. Run from the repo root:
+"""Task 2 experiment driver: python -m task2_recsys.run_experiments <command>.
 
-    python -m task2_recsys.run_experiments search-content   # 12 trials for bpr_content
-    python -m task2_recsys.run_experiments final            # 3 seeds per winner, test set, logging
-
-The BPR search is in tune.py (results/task2_tuning_bpr.json). Winners are the configs
-with the best NDCG@10 on all validation users; the test set is only used in `final`.
+Commands: search-content, final, ablations, paired, hybrids, paired-hybrid, hybrid-logpop, profile-sweep,
+app-alpha. The BPR search is in tune.py. Winners use val NDCG@10; the test set is only used in `final`.
 """
 
 import json
@@ -13,10 +10,12 @@ import sys
 import numpy as np
 import torch
 
+from shared.metrics import paired_bootstrap_ci, per_query_ndcg, ranks_of_targets
 from shared.results import log_result
 from task2_recsys.config import HR_KS, MODELS_DIR, SEED, TrainConfig, get_device, set_seed
 from task2_recsys.data import load_content_features, load_task2
-from task2_recsys.evaluate import evaluate_cold, evaluate_warm, summarize
+from task2_recsys.evaluate import _warm_mask_batch, evaluate_cold, evaluate_warm, summarize
+from task2_recsys.hybrid import Blend, ItemKNN, UserAlphaBlend, _z
 from task2_recsys.models import BPR, BPRContent, ContentOnly, ContentProfile, MaxSimContent, Popularity
 from task2_recsys.train import train_bpr
 from task2_recsys.tune import VAL_USERS, run_search, sample_configs
@@ -120,7 +119,6 @@ def ablations():
 
 def paired():
     """Paired bootstrap on the same users: per-user values averaged over the 3 saved seeds."""
-    from shared.metrics import paired_bootstrap_ci, per_query_ndcg
     d = load_task2()
     f = load_content_features(d.n_items)
     dev = get_device()
@@ -165,13 +163,8 @@ def selected_alpha(family="hybrid_pop_content", path="task2_hybrid_curves.json")
 
 
 def hybrids():
-    """ItemKNN plus two blends with the content_only score. The blend weight alpha is chosen by a
-    rule fixed before looking at results: maximize
-        warm-val NDCG@10 / popularity's  +  cold-half-A NDCG@10 / content_only's.
-    Cold results are then reported on half B only, for every model, so comparisons are fair."""
-    from shared.metrics import per_query_ndcg
-    from task2_recsys.hybrid import Blend, ItemKNN
-
+    """ItemKNN plus two blends with content_only. Alpha maximizes warm-val NDCG@10 / popularity's +
+    cold-half-A NDCG@10 / content_only's; cold results are reported on half B only."""
     d = load_task2()
     f = load_content_features(d.n_items)
     half_a, half_b, rng = cold_halves(d)
@@ -231,7 +224,6 @@ def hybrids():
 
 def personalization(model, d, users, top=10, n_popular=50):
     """How non-personal are a model's top-10 lists? (distinct share, share from the most popular recipes)."""
-    from task2_recsys.evaluate import _warm_mask_batch
     popular = set(np.argsort(-d.item_pop)[:n_popular].tolist())
     lists = []
     for start in range(0, len(users), 256):
@@ -245,8 +237,6 @@ def personalization(model, d, users, top=10, n_popular=50):
 
 def hybrid_logpop():
     """Same protocol and selection rule as `hybrids`, with log(1 + count) as the popularity part."""
-    from shared.metrics import per_query_ndcg
-    from task2_recsys.hybrid import Blend
     d = load_task2()
     f = load_content_features(d.n_items)
     half_a, half_b, rng = cold_halves(d)
@@ -293,17 +283,11 @@ PROFILE_GRIDS = [("decay", [1.0, 0.99, 0.95, 0.9, 0.8]),      # recency weightin
 
 
 def profile_sweep():
-    """Greedy sweep over the four app-side profile options, in the order Aditi asked for.
+    """Greedy sweep over the four app-side profile options.
 
-    Selection rule, fixed before looking at results: `decay`, `cap` and `nut_weight` change the user
-    profile and are chosen by cold half-A NDCG@10 (held out, and the protocol that actually tests the
-    profile). `gamma` (per-user alpha) cannot be judged on cold - popularity is constant across the 100
-    cold candidates, so it cancels and alpha does not change the cold ranking - so it is chosen by warm
-    validation NDCG@10. Ties go to the default (the simpler model). Personalization is reported, not
-    optimized. Half B is untouched here and used only for the final report.
+    decay, cap and nut_weight are chosen by cold half-A NDCG@10; gamma by warm validation NDCG@10 (alpha
+    cancels on cold). Ties go to the default. Half B is only used for the final report.
     """
-    from shared.metrics import per_query_ndcg
-    from task2_recsys.hybrid import UserAlphaBlend
     d = load_task2()
     f = load_content_features(d.n_items)
     half_a, half_b, rng = cold_halves(d)
@@ -359,17 +343,9 @@ APP_ALPHAS = (0.1, 0.25, 0.5, 1.0, 2.0)
 
 
 def select_app_alpha(n_val=1500):
-    """Re-select the app's blend weight against the FINAL content vector, with the same rule as before:
-    maximize (warm-val NDCG@10 / popularity's) + (cold half-A NDCG@10 / content-only's).
-
-    The content scores do not depend on alpha, so they are computed once per user batch and reused for
-    every alpha. Reports warm test, cold half B and personalization for the selected weight.
-    """
-    from shared.metrics import per_query_ndcg
+    """Re-select the app's blend weight against the final content vector: maximize
+    (warm-val NDCG@10 / popularity's) + (cold half-A NDCG@10 / content-only's). Content scores are reused across alphas."""
     from task2_recsys.artifacts import APP_EMB_WEIGHT, APP_NUT_WEIGHT, APP_TOP_M
-    from task2_recsys.evaluate import _warm_mask_batch
-    from task2_recsys.hybrid import Blend, _z
-    from shared.metrics import ranks_of_targets
 
     d = load_task2()
     f = load_content_features(d.n_items)
@@ -422,8 +398,6 @@ def select_app_alpha(n_val=1500):
 
 def paired_hybrid():
     """Paired bootstrap of the popularity + content blend against the other models (same users)."""
-    from shared.metrics import paired_bootstrap_ci, per_query_ndcg
-    from task2_recsys.hybrid import Blend
     d = load_task2()
     f = load_content_features(d.n_items)
     dev = get_device()

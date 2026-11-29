@@ -3,15 +3,8 @@
     from task2_recsys.api import recommend_similar
     recommend_similar([71373, 22782], top_k=5)
 
-Model: a user who is not in any trained model is folded in from the recipes they liked.
-score(recipe) = z(log(1 + likes)) + alpha * z(content similarity), where the content similarity is the
-mean of the top-`top_m` cosine similarities to the liked recipes (item vectors are TF-IDF over core
-ingredients and tags plus a small nutrition block). Taking the nearest few liked recipes instead of one
-averaged profile avoids blurring a user with several unrelated tastes; with top_m or fewer liked
-recipes the two are the same calculation. z() is taken over all candidates.
-Candidates are the 37,851 recipes that survived the 5-core filter (the ones this model has features for).
-
-Artifacts come from `python -m task2_recsys.artifacts` and are loaded once.
+score = z(log(1 + likes)) + alpha * z(mean top-`top_m` TF-IDF cosine to the liked recipes), over the 37,851
+core recipes. Artifacts come from `python -m task2_recsys.artifacts` and are loaded once.
 """
 
 import json
@@ -53,11 +46,7 @@ def _load():
 
 
 def _shared(row, pad, liked_ids, freq, names, near=None):
-    """Ids a recommended recipe shares with the liked set, rarest first, as names.
-
-    If `near` (ingredient id -> [(near id, similarity)]) is given and there are few exact matches,
-    near matches fill the rest, written as "monterey jack cheese (like cheddar cheese)".
-    """
+    """Ids shared with the liked set, rarest first, as names; `near` matches fill in as "x (like y)"."""
     ids = [int(i) for i in row if i != pad and int(i) in liked_ids]
     ids.sort(key=lambda i: freq[i])
     out = [names[i] for i in ids[:N_EXPLAIN]]
@@ -75,7 +64,7 @@ def _shared(row, pad, liked_ids, freq, names, near=None):
 
 def _diet_filter():
     try:
-        from shared.diet import passes_diet          # Shivam's stretch; ignored if absent
+        from shared.diet import passes_diet          # optional; ignored if absent
         return passes_diet
     except ImportError:
         return None

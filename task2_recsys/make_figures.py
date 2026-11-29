@@ -1,10 +1,4 @@
-"""Precompute everything the notebook plots, so the notebook itself stays fast and runs top to bottom.
-
-    python -m task2_recsys.make_figures      -> results/task2_figures.json
-
-Holds: HR@k curves for k = 1..50, per-bucket metrics, and the genre-variety check.
-Training curves are already saved per seed by `run_experiments final`.
-"""
+"""Precompute the notebook's plot data: python -m task2_recsys.make_figures -> results/task2_figures.json."""
 
 import itertools
 import json
@@ -81,7 +75,7 @@ def main():
         out["personalization"][name] = personalization(load(name, 1), d, val_users[:500])
 
     # The final model scores each user against every item one user at a time, so its warm pass uses a
-    # 4,000-user sample (noted in the notebook); cold uses all of half B.
+    # 4,000-user sample; cold uses all of half B.
     print("final model (warm on a 4,000-user sample)...", flush=True)
     w = evaluate_warm(final, d, "test", users=val_users)
     c = evaluate_cold(final, d, idx=half_b)

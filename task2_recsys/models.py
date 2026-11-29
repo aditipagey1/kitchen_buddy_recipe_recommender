@@ -1,11 +1,7 @@
-"""Task 2 models.
-
-Every model exposes the same two scoring calls, so one evaluator judges them all:
-    score_all(users)         -> (len(users), n_items) scores over every item
-    score_items(users, items)-> (len(users), m) scores for given items per user
-"""
+"""Task 2 models. All expose score_all(users) -> (n, n_items) and score_items(users, items) -> (n, m)."""
 
 import numpy as np
+import scipy.sparse as sp
 import torch
 import torch.nn as nn
 
@@ -68,15 +64,8 @@ class BPR(nn.Module):
 
 
 class BPRContent(BPR):
-    """Actual model: score(u, i) = (b_i + w.x_i) + gamma_u . (e_i + W x_i).
-
-    x_i = [mean of the item's ingredient vectors, mean of its tag vectors].
-    With W = 0 and w = 0 this is exactly BPR (the nested property).
-
-    Cold items: their free parts (e_i, b_i) were never trained, so they are zeroed
-    when scoring and only the content term speaks. `use_ing` / `use_tags` switch
-    off one feature family for the ablations.
-    """
+    """score(u, i) = (b_i + w.x_i) + gamma_u . (e_i + W x_i), x_i = [mean ingredient vec, mean tag vec].
+    W = w = 0 recovers BPR. Cold items use only the content term; use_ing/use_tags are for ablations."""
 
     def __init__(self, n_users, n_items, k, ing_idx, tag_idx, n_ing, n_tag, cold_idx,
                  use_ing=True, use_tags=True, init_std=0.1, content_init_std=0.01, pool="mean"):
@@ -90,8 +79,8 @@ class BPRContent(BPR):
         with torch.no_grad():
             self.ing_emb.weight[n_ing].zero_()
             self.tag_emb.weight[n_tag].zero_()
-        self.proj = nn.Linear(2 * k, k, bias=False)            # W
-        self.content_bias = nn.Linear(2 * k, 1, bias=False)    # w
+        self.proj = nn.Linear(2 * k, k, bias=False)
+        self.content_bias = nn.Linear(2 * k, 1, bias=False)
         nn.init.normal_(self.proj.weight, std=content_init_std)
         nn.init.zeros_(self.content_bias.weight)               # starts exactly at the baseline's bias
         self.register_buffer("ing_idx", torch.as_tensor(ing_idx, dtype=torch.long))
@@ -118,8 +107,8 @@ class BPRContent(BPR):
 
     def item_repr(self, items):
         x = self.pooled(items)
-        free = (~self.is_cold[items]).unsqueeze(-1).to(x.dtype)   # 0 for cold items
-        g = self.item(items) * free + self.proj(x)                # e_i + W x_i
+        free = (~self.is_cold[items]).unsqueeze(-1).to(x.dtype)
+        g = self.item(items) * free + self.proj(x)
         b = self.item_bias(items).squeeze(-1) * free.squeeze(-1) + self.content_bias(x).squeeze(-1)
         return g, b
 
@@ -136,7 +125,6 @@ class ContentOnly:
     device = torch.device("cpu")
 
     def __init__(self, train_csr, ing_idx, tag_idx, n_ing, n_tag):
-        import scipy.sparse as sp
         n_items = ing_idx.shape[0]
         rows, cols = [], []
         for idx, pad, offset in ((ing_idx, n_ing, 0), (tag_idx, n_tag, n_ing)):
@@ -148,13 +136,12 @@ class ContentOnly:
         idf = np.log(n_items / (1.0 + np.asarray(X.sum(axis=0)).ravel()))
         X = X @ sp.diags(np.maximum(idf, 0.0))
         norm = np.sqrt(np.asarray(X.multiply(X).sum(axis=1)).ravel())
-        self.X = sp.diags(1.0 / np.maximum(norm, 1e-12)) @ X          # unit-length item vectors
+        self.X = sp.diags(1.0 / np.maximum(norm, 1e-12)) @ X
         self.train_csr = train_csr
 
     def score_all(self, users):
-        U = self.train_csr[users.cpu().numpy()] @ self.X               # sum of liked items' vectors
+        U = self.train_csr[users.cpu().numpy()] @ self.X
         norm = np.sqrt(np.asarray(U.multiply(U).sum(axis=1)).ravel())
-        import scipy.sparse as sp
         U = sp.diags(1.0 / np.maximum(norm, 1e-12)) @ U
         return torch.as_tensor((U @ self.X.T).toarray(), dtype=torch.float32)
 
@@ -163,21 +150,12 @@ class ContentOnly:
 
 
 class ContentProfile:
-    """ContentOnly with a configurable user profile, for the app's fold-in.
-
-    Item vectors: TF-IDF over core ingredients and tags (unit length), optionally concatenated with
-    `nut_weight` times the unit-length standardized nutrition vector (7 nutrients + log minutes), and
-    optionally `emb_weight` times the unit-length mean of the recipe's Word2Vec ingredient vectors, which
-    lets near-matching ingredients count (cheddar against monterey jack) instead of only exact overlap.
-    User profile: weighted mean of the items they liked in train, weight decay ** recency_rank
-    (0 = most recent), using only their `cap` most recent likes. Score = cosine similarity.
-
-    decay=1.0, cap=None, nut_weight=0 reproduces ContentOnly.
-    """
+    """ContentOnly with a configurable profile. Item vectors are TF-IDF, optionally plus `nut_weight` x
+    nutrition and `emb_weight` x mean Word2Vec ingredient vector. Profile weights likes by decay ** recency
+    rank, using the `cap` most recent. decay=1, cap=None, nut_weight=0 reproduces ContentOnly."""
     device = torch.device("cpu")
 
     def __init__(self, data, feats, decay=1.0, cap=None, nut_weight=0.0, emb_weight=0.0):
-        import scipy.sparse as sp
         base = ContentOnly(data.train_csr, feats.ing_idx, feats.tag_idx, feats.n_ing, feats.n_tag)
         X = base.X
         if emb_weight > 0:                       # soft ingredient matching via Word2Vec
@@ -204,7 +182,6 @@ class ContentProfile:
                               shape=(data.n_users, data.n_items))
 
     def score_all(self, users):
-        import scipy.sparse as sp
         U = self.W[users.cpu().numpy()] @ self.X
         norm = np.sqrt(np.asarray(U.multiply(U).sum(axis=1)).ravel())
         U = sp.diags(1.0 / np.maximum(norm, 1e-12)) @ U
@@ -215,13 +192,8 @@ class ContentProfile:
 
 
 class MaxSimContent:
-    """Score a candidate by how close it is to the user's CLOSEST liked recipes, not to their average.
-
-    score(u, j) = mean of the top-`m` cosine similarities between j and the recipes u liked in train
-    (m=1 is the single nearest liked recipe). Averaging a profile blurs a user with several unrelated
-    tastes - eggplant parmesan plus cookies averages to neither - while this keeps each taste intact.
-    Only the user's `max_liked` most recent likes are used, to bound the cost for very heavy users.
-    """
+    """score(u, j) = mean of the top-`m` cosine similarities between j and u's liked recipes, so unrelated
+    tastes are not blurred into one average. Only the `max_liked` most recent likes are used."""
     device = torch.device("cpu")
 
     def __init__(self, data, feats, m=1, nut_weight=0.0, max_liked=200):

@@ -1,60 +1,11 @@
 """Relaxed-relevance warm evaluation for Task 2.
 
     python -m task2_recsys.relaxed_eval                 # 4,000-user sample -> results/task2_relaxed_eval.json
-    python -m task2_recsys.relaxed_eval --users 16021   # every user (slow: the blend scores one user at a time)
+    python -m task2_recsys.relaxed_eval --users 16021   # every user (slow)
 
-In two sentences: two recipes are treated as THE SAME DISH when the Jaccard
-overlap of their name tokens (filler words dropped) is at least 0.7, and the
-warm leave-one-out hit rate is recomputed so that a recommendation of any
-same-dish recipe counts as a hit instead of only the one held-out recipe.
-Everything else - masking, split, tie breaking, users, models - is the existing
-warm protocol, so the strict and relaxed columns are directly comparable.
-
-WHY
----
-The warm protocol is leave-one-out by time with exactly ONE relevant item, so a
-recommendation that is a near-duplicate of the held-out recipe scores zero: held
-out "soft batch chocolate chip cookies", recommended "ooey gooey chewy chocolate
-chip cookies" counts as a miss. Warm HR@10 is 0.0239 (popularity), 0.0221 (bpr),
-0.0222 (bpr_content). The hypothesis tested here: the metric is too strict, and
-under a relaxed definition of relevance the ranking models look better and may
-separate from popularity differently.
-
-THE CIRCULARITY CONSTRAINT (why relevance comes from NAMES)
------------------------------------------------------------
-Our Task 2 models rank with core ingredient ids, tag ids, nutrition and minutes.
-If "same dish" were defined by ingredient or tag similarity, the content models
-would win **by construction** and the result would mean nothing: we would be
-grading the models with their own features. Recipe names are the one rich signal
-no Task 2 model reads (names are only used by the app for display), so the
-relevance rule is built from names alone.
-
-CAVEAT, STATED PLAINLY AND NOT HIDDEN
--------------------------------------
-Names are independent of the model inputs, BUT name tokens correlate with
-ingredients: "chocolate chip cookies" literally contains two ingredient words.
-So a name-based relevance rule still mildly favours content-based models. This
-reduces circularity, it does not remove it, and no number below should be read
-as a bias-free comparison.
-
-`data/processed/pairs.parquet` (RecipePairs) was considered as a second,
-independent source. Its coverage of the Task 2 catalogue is reported as a sanity
-line in the output but it is not evaluated: see `pairs_coverage` in the JSON.
-
-PROTOCOL
---------
-Identical to `task2_recsys.evaluate.evaluate_warm` on the test split: score every
-item, mask the user's train positives, the validation item and all cold items,
-break ties uniformly at random with seed 258. The only change is what counts as
-a hit.
-
-  strict    HR@k = 1 if the held-out item h is in the top k.
-  relaxed   A(h) = {h} u {items in the same dish category as h}, restricted to
-            candidates the mask allows. HR@k = 1 if ANY member of A(h) is in the
-            top k.
-
-Read the mean acceptance-set size before reading the scores: a looser category
-rule raises relaxed HR trivially, so the size is part of the result.
+Two recipes count as the same dish when the Jaccard overlap of their name tokens is >= 0.7; a hit is any
+same-dish recipe in the top k. Names are used because no Task 2 model reads them, which limits (not removes)
+circularity. Masking, splits, tie breaking and users match `evaluate_warm`; read the mean acceptance-set size first.
 """
 
 import argparse
@@ -78,11 +29,7 @@ from task2_recsys.models import ContentProfile, MaxSimContent, Popularity
 from task2_recsys.run_experiments import RESULTS, SEEDS, cold_halves, make_bpr, make_content
 from task2_recsys.tune import VAL_USERS
 
-# Filler dropped before the Jaccard: articles, prepositions, possessives, and the
-# self-praise / convenience words Food.com titles are full of ("best ever", "easy",
-# "homemade"). Diet words ("low", "fat", "free", "light") are deliberately KEPT:
-# dropping them would make "low fat brownies" the same dish as "brownies", which
-# loosens the rule, and we prefer the strict side everywhere.
+# Filler words dropped before the Jaccard. Diet words (low, fat, free, light) are kept to stay strict.
 FILLER = set("""and with the a an s of or in for to on my your style easy best quick simple
 homemade recipe recipes ever favorite favourite make made own good great delicious yummy perfect
 real authentic classic super ultimate amazing awesome better than it is you me not no all from by
@@ -122,10 +69,7 @@ def token_matrix(toks):
 
 
 def jaccard_rows(X, sizes, rows, floor=0.35, block=512):
-    """{row: {col: jaccard}} for the given rows, keeping jaccard >= floor (self excluded).
-
-    Only the held-out items need rows, so this is ~3k x 37,851 and not all pairs.
-    """
+    """{row: {col: jaccard}} for the given rows, keeping jaccard >= floor (self excluded)."""
     out = {int(r): {} for r in rows}
     rows = np.asarray(rows)
     for s in range(0, len(rows), block):
@@ -156,21 +100,12 @@ def pairs_coverage(recipe_ids) -> dict:
             "note": "not evaluated; only 0.3% of the 6.9M pair rows link two Task 2 items"}
 
 
-# --- scoring -----------------------------------------------------------------
-
 @torch.no_grad()
 def rank_pass(model, data, users, members, batch_size=256, seed=SEED, topk=TOPK):
-    """One masked scoring pass over `users` on the TEST split.
+    """One masked scoring pass over `users` on the TEST split (same masking and tie breaking as `evaluate_warm`).
 
-    Masking and random tie breaking are the warm protocol's (`evaluate_warm`):
-    train positives, the validation item and cold items are excluded, and equal
-    scores are ordered uniformly at random with `seed`.
-
-    members: {held-out item: np.array of same-dish items}
-
-    Returns per-user arrays: the strict rank of the held-out item, the best
-    (smallest) rank over the allowed members of the acceptance set, which member
-    achieved it, the allowed acceptance-set size, and the top-`topk` list.
+    members: {held-out item: np.array of same-dish items}. Returns per-user strict rank, best relaxed
+    rank, the member achieving it, the allowed acceptance-set size and the top-`topk` list.
     """
     rng = np.random.default_rng(seed)
     target = data.test_item
@@ -208,7 +143,6 @@ def rank_pass(model, data, users, members, batch_size=256, seed=SEED, topk=TOPK)
     return out
 
 
-# --- reporting ---------------------------------------------------------------
 
 def per_user_metrics(res, ks=HR_KS) -> dict:
     m = {f"strict_hr@{k}": (res["strict_rank"] <= k).astype(float) for k in ks}

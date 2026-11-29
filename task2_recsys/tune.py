@@ -1,9 +1,7 @@
 """Random hyperparameter search shared by every trained Task 2 model.
 
-Both waiters use the same `sample_configs` draws, so the trial budget is equal.
-Each config trains with early stopping on a sampled validation set; the final
-score used to compare configs is NDCG@10 on ALL validation users. The test set
-is never touched here.
+All models use the same `sample_configs` draws. Configs are compared by NDCG@10 on all validation
+users; the test set is never touched.
 """
 
 import itertools
