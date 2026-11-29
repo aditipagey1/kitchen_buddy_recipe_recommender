@@ -14,17 +14,32 @@ Full plan and shared contracts: `docs/complete_guide.md`. Each person's to-do li
 
 ## Setup
 
+Run the command below from the repo root.
+
+#### 1. Environment
+
 ```
+python3.11 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Data and model files are **not** in git (too large). Download them from the team Google Drive into `data/` and `models/`.
+#### 2. Data
 
-Run everything **from the repo root** so imports like `from shared.metrics import ndcg_at_k` work. In notebooks (inside `notebooks/`), start with:
-
-```python
-import sys; sys.path.append("..")
 ```
+export KAGGLE_USERNAME=<user> KAGGLE_KEY=<key>    # or put them in ~/.kaggle/kaggle.json
+python -m data_pipeline.download                  # -> data/raw/              (1.1 GB)
+python -m data_pipeline.build_processed           # -> data/processed/        (526 MB)
+python -m data_pipeline.make_splits
+```
+
+#### 3. Trained models
+
+```
+python -m task1_retrieval.embeddings
+```
+
+That trains the ingredient Word2Vec, tunes tau, gamma and lambda on the validation queries, and saves the similarity matrix and the chosen settings into `models/task1/similarity.npz` and `config.json`.
 
 ## Layout
 
