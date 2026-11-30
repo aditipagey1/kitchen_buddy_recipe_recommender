@@ -56,7 +56,7 @@ That takes about 50 minutes, and `python -m task1_retrieval.evaluate` about 40 m
 bash task3_swaps/run_all.sh        # about 12 minutes on a GPU, after the data step above; rebuilds models/task3, results/task3_tables and the notebook
 ```
 
-The 100 hand labels that set the alignment threshold are in `task3_swaps/labels/`; `pairs.py` copies them into `data/interim_task3/` on the first run. Nothing else to configure.
+The hand labels that set the alignment threshold (89, on normalized ingredient names) are in `task3_swaps/labels/`; `pairs.py` copies them into `data/interim_task3/` on the first run. Nothing else to configure.
 
 ## Layout
 

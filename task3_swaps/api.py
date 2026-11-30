@@ -1,10 +1,10 @@
 """Step 9: the functions Aditya's app calls (signatures from complete_guide.md section 5).
 
 Models load once, at import. Recipes are looked up in Recipe Pairs' recipe table
-(459K Food.com recipes). A Food.com recipe missing from it falls back to the shared
-processed table, whose ingredients went through shared.text.normalize_ingredient;
-names that normalize differently from Recipe Pairs (e.g. "all purpose flour" vs
-"flour") are skipped.
+(459K Food.com recipes, ingredients normalized with shared.text.normalize_ingredient).
+A Food.com recipe missing from it falls back to the shared processed table, normalized
+the same way; Food.com ingredient names Task 3 never saw in Recipe Pairs (e.g.
+"winter squash", where Recipe Pairs says "squash") are skipped.
 """
 import numpy as np
 import pandas as pd
