@@ -1,0 +1,100 @@
+[
+ {
+  "family": "hybrid_bpr_content",
+  "alpha": 0.0,
+  "warm_val_ndcg10": 0.010712226600682627,
+  "cold_a_ndcg10": 0.043961787372527115,
+  "rule": 1.2000541602637036
+ },
+ {
+  "family": "hybrid_bpr_content",
+  "alpha": 0.1,
+  "warm_val_ndcg10": 0.011110081832960085,
+  "cold_a_ndcg10": 0.049768801211052406,
+  "rule": 1.2790790178605904
+ },
+ {
+  "family": "hybrid_bpr_content",
+  "alpha": 0.25,
+  "warm_val_ndcg10": 0.011463093563314564,
+  "cold_a_ndcg10": 0.059939523638823315,
+  "rule": 1.3906174327850342
+ },
+ {
+  "family": "hybrid_bpr_content",
+  "alpha": 0.5,
+  "warm_val_ndcg10": 0.011694022070241854,
+  "cold_a_ndcg10": 0.07686773271254456,
+  "rule": 1.548391224686216
+ },
+ {
+  "family": "hybrid_bpr_content",
+  "alpha": 1.0,
+  "warm_val_ndcg10": 0.010944629713462333,
+  "cold_a_ndcg10": 0.10019098886100358,
+  "rule": 1.6823350116202826
+ },
+ {
+  "family": "hybrid_bpr_content",
+  "alpha": 2.0,
+  "warm_val_ndcg10": 0.0068881236609301425,
+  "cold_a_ndcg10": 0.1147726265492373,
+  "rule": 1.4856645134815463
+ },
+ {
+  "family": "hybrid_bpr_content",
+  "alpha": 4.0,
+  "warm_val_ndcg10": 0.0032795559746648,
+  "cold_a_ndcg10": 0.11954875657437204,
+  "rule": 1.243066699094726
+ },
+ {
+  "family": "hybrid_pop_content",
+  "alpha": 0.0,
+  "warm_val_ndcg10": 0.012795424368383457,
+  "cold_a_ndcg10": 0.04692955112282728,
+  "rule": 1.3873582145210994
+ },
+ {
+  "family": "hybrid_pop_content",
+  "alpha": 0.1,
+  "warm_val_ndcg10": 0.012998620328534386,
+  "cold_a_ndcg10": 0.12115284861287237,
+  "rule": 2.0158803611588696
+ },
+ {
+  "family": "hybrid_pop_content",
+  "alpha": 0.25,
+  "warm_val_ndcg10": 0.013239015841215082,
+  "cold_a_ndcg10": 0.12115284861287237,
+  "rule": 2.034667976618869
+ },
+ {
+  "family": "hybrid_pop_content",
+  "alpha": 0.5,
+  "warm_val_ndcg10": 0.013221593171219374,
+  "cold_a_ndcg10": 0.12115284861287237,
+  "rule": 2.0333063437809025
+ },
+ {
+  "family": "hybrid_pop_content",
+  "alpha": 1.0,
+  "warm_val_ndcg10": 0.013439952954776168,
+  "cold_a_ndcg10": 0.12115284861287237,
+  "rule": 2.050371802281548
+ },
+ {
+  "family": "hybrid_pop_content",
+  "alpha": 2.0,
+  "warm_val_ndcg10": 0.013882229892156643,
+  "cold_a_ndcg10": 0.12115284861287237,
+  "rule": 2.084937044093559
+ },
+ {
+  "family": "hybrid_pop_content",
+  "alpha": 4.0,
+  "warm_val_ndcg10": 0.013050869985956887,
+  "cold_a_ndcg10": 0.12115284861287237,
+  "rule": 2.0199638253659344
+ }
+]
