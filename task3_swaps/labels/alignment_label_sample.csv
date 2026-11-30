@@ -1,0 +1,101 @@
+pair_id,base_name,target_name,categories,ingredient_from,ingredient_to,method,sim,correct
+4598986,delicious broccoli salad,doug's famous broccoli salad,['dairy_free'],golden raisin,raisin,matched,0.8048388957977295,1
+2228326,gingerbread,hot water gingerbread,['low_fat'],shortening,butter,matched,0.43098485469818115,1
+6052605,banana bread,lynda's banana bread,['dairy_free'],walnut,nut,matched,0.7971566915512085,1
+1564165,strawberry banana shake,healthy strawberry banana sherbet,['dairy_free'],milk,soymilk,matched,0.4223651587963104,1
+282458,chewiest chocolate chip cookies,best ever chocolate chip cookies,['dairy_free'],pudding,vanilla,matched,0.6113390922546387,0
+6680934,buffalo chicken dip,frank's redhot buffalo chicken dip,['gluten_free' 'low_calorie'],hot sauce,pepper,matched,0.5082154870033264,0
+4829574,steaks with basil blue cheese butter,blue cheese butter,['low_carb' 'vegetarian'],tabasco sauce,garlic powder,matched,0.48169922828674316,0
+2493058,5 star mashed potatoes,my mashed potatoes,['low_fat'],milk,buttermilk,matched,0.49329009652137756,1
+1262794,becky's apple crisp,apple crisp,['dairy_free' 'vegan'],whipped cream,walnut,matched,0.31621846556663513,0
+6129354,whole wheat bread,100% whole wheat bread,['gluten_free' 'vegan'],honey,sugar,matched,0.4540160298347473,1
+3494447,deviled eggs,deviled eggs,['low_calorie' 'low_carb'],paprika,seasoning,matched,0.45645299553871155,1
+4484607,hot artichoke dip,kraft's artichoke dip,['low_carb'],pepper,parmesan,matched,0.31450530886650085,0
+6456556,granola chocolate chip cookies,mom's chocolate chip cookies,['dairy_free'],cereal,nut,matched,0.48034995794296265,0
+1344094,oatmeal apple crisp,apple crisp,['low_sodium'],oat,apple juice,matched,0.3419625759124756,0
+3772634,blackened chicken,blackened chicken,['dairy_free' 'low_carb'],butter,vegetable oil,matched,0.31648147106170654,1
+6380841,sour cream chicken enchiladas,chicken enchiladas,['gluten_free'],chily,mushroom,matched,0.30248692631721497,0
+6618772,crispy au gratin potatoes,au gratin potatoes,['gluten_free' 'low_calorie' 'low_fat'],milk,lowfat milk,matched,0.7181434035301208,1
+1751733,ritz carlton chocolate chip cookies,chewy chocolate chip cookies,['dairy_free'],unsalted butter,margarine,matched,0.5390578508377075,1
+4477643,easiest peanut butter fudge,steve's peanut butter fudge,['low_sodium'],marshmallow,powdered sugar,matched,0.5330765843391418,0
+4217688,strawberry delight,raspberry delight,['low_calorie' 'low_fat' 'low_sugar'],strawberry,raspberry,matched,0.748479962348938,1
+4519809,chocolate chip cookies,sugar free chocolate chip cookies,['low_sugar'],brown sugar,sugar substitute,matched,0.3761402666568756,1
+4160807,nif's peanut butter marshmallow squares,pat's peanut butter marshmallow candy,['dairy_free'],butterscotch chip,rice krispy,matched,0.5778335332870483,0
+403405,chicken mashed potatoes,fried mashed potatoes,['low_carb' 'vegan' 'vegetarian'],garlic powder,spicy tomato sauce,matched,0.44397953152656555,0
+246739,cranberry applesauce,cranberry apple butter,['low_calorie' 'low_fat'],orange juice,honey,matched,0.445035457611084,0
+3703183,macaroni and cheese,baked macaroni and cheese,['low_carb'],cheese,cheddar,matched,0.5096094608306885,1
+6137668,dilled carrots,brandied carrots,['low_sodium' 'vegetarian'],dill,parsley,matched,0.5673695802688599,1
+2295870,peanut butter fudge cups,peanut butter fudge,['gluten_free'],frosting,vanilla extract,matched,0.617075502872467,0
+4464234,easy peanut butter cookies,no-bake maple peanut butter cookies,['low_sodium'],egg,milk,matched,0.4305618107318878,0
+6692445,chicken enchilada,chicken enchiladas,['low_carb'],tomato,enchilada sauce,matched,0.3653494417667389,1
+353645,chocolate mousse,chocolate martini,['dairy_free' 'vegan'],pudding,cherry,matched,0.3651679754257202,0
+2858209,golden mushroom chicken and rice casserole,cheesy chicken and rice casserole,['low_calorie' 'low_fat'],mushroom,vegetable,matched,0.5203761458396912,1
+3845481,strawberry jam,strawberry pie,['low_calorie'],sugar,water,matched,0.3383714258670807,0
+1526157,scottish shortbread,shortbread,['low_sodium'],butter,unsalted butter,matched,0.7980117201805115,1
+3034428,pinto bean goulash,pinto beans,['low_calorie' 'low_fat' 'low_sodium'],beef,bacon,matched,0.36343830823898315,1
+513473,cheesecake,3 cheesecake,['low_sodium'],crescent,ricottum,matched,0.32737407088279724,0
+4071758,chocolate chip cookies,buttermilk chocolate chip cookies,['low_sodium'],pudding,walnut,matched,0.3716525137424469,0
+56000,lemon squares,lemon squares,['low_sodium'],unsalted butter,butter,matched,0.7980117201805115,1
+497144,apple cake,apple crisp,['gluten_free' 'low_sodium'],egg,salt,matched,0.304301381111145,0
+5659702,tom's chocolate chip cookies,alex's vegan chocolate chip cookies,['dairy_free' 'vegan'],granulated sugar,sugar,matched,0.870116114616394,1
+3829011,dilled carrots,dilled carrots,['low_fat'],water,beer,matched,0.33886587619781494,1
+4057758,guacamole,holy guacamole!,['low_carb' 'low_sodium' 'low_sugar'],seasoning,pepper,matched,0.5020817518234253,1
+2216424,creme brulee,creme brulee - low carb,['low_carb'],sugar,sugar substitute,matched,0.6416272521018982,1
+1600350,banana bread,banana bread,['dairy_free'],cinnamon,baking powder,matched,0.3721909523010254,0
+1494634,corn waffles,waffles,['dairy_free'],butter,shortening,matched,0.43098485469818115,1
+2828946,potato soup,loaded potato soup,['dairy_free'],milk,half,matched,0.5708951950073242,1
+5829123,limoncello,creamy limoncello,['low_calorie'],water,lowfat milk,direct,0.22894829511642456,1
+5678630,honey mustard salmon,honey mustard salad dressing,['vegetarian'],dark fish oily,mayonnaise,matched,0.37878140807151794,0
+2286606,uno pizza dough,super pizza dough,['low_calorie' 'low_carb' 'low_sodium'],active dry yeast,rising yeast,matched,0.8227267861366272,1
+845331,almost cream cheese frosting,allspice cream cheese frosting,['low_sodium'],powdered sugar,confectioners' sugar,matched,0.9423270225524902,1
+4576198,molasses cookies,aunt ruth's molasses cookies,['vegetarian'],powdered sugar,shortening,matched,0.4317476153373718,0
+6384615,strawberry pie,strawberry pie,['dairy_free'],whipped cream,gelatin,matched,0.40283364057540894,0
+3783291,moist cornbread,low-fat cornbread,['low_fat'],milk,lowfat milk,matched,0.7181434035301208,1
+1820216,garlic shrimp,spicy garlic shrimp,['low_carb'],pepper,hot sauce,matched,0.5082154870033264,1
+1828926,pecan chicken,maple pecan chicken,['low_sodium'],honey,pure maple syrup,matched,0.5605412125587463,1
+6002466,strawberry jelly,strawberry ice,['dairy_free' 'vegan'],raspberry,lemon juice,matched,0.33267179131507874,0
+3662962,healthy chocolate chip cookies,tender and crispy chocolate chip cookies,['gluten_free'],vegetable oil,butter,matched,0.31648147106170654,1
+953547,pasta salad,cold pasta salad,['vegan' 'vegetarian'],chicken tenderloin,onion,matched,0.34873703122138977,0
+2390601,buffalo chicken dip ruby's,buffalo chicken dip,['low_carb'],sauce,hot sauce,matched,0.6836252808570862,1
+884260,salsa chicken,salsa chicken,['low_calorie'],seasoning,olive oil,matched,0.35679447650909424,0
+3273674,corn salad,rainbow corn salad,['low_carb'],salt,zucchini,matched,0.32017016410827637,0
+5415875,roxy's chocolate chip cookies,slow-cooker chocolate chip cookies,['low_sodium'],margarine,unsalted butter,matched,0.5390578508377075,1
+2387633,tomato gravy #2,libby's tomato gravy,['low_calorie' 'vegetarian'],butter,sour cream,matched,0.3454010784626007,0
+1376159,mile high breakfast burrito #5fix,breakfast burritos,['low_carb'],potato,cheddar,matched,0.343951016664505,0
+218298,guacamole salad,guacamole,['low_calorie'],garlic,oregano,matched,0.38094010949134827,0
+5769406,mashed potatoes 6 ways,mom's mashed potatoes,['low_calorie' 'low_fat' 'low_sodium'],unsalted butter,butter,matched,0.7980117201805115,1
+1997482,fort stanwick bubble and squeak,bubble and squeak,['vegan' 'vegetarian'],cabbage,brussels sprout,matched,0.3667590320110321,1
+4476081,skillet sausage and cabbage,skillet sausage and potatoes,['low_calorie'],caraway seed,potato,matched,0.3929118514060974,0
+3098850,chocolate fudge,dark chocolate fudge balls,['low_sodium'],vanilla,chocolate chip,matched,0.6537524461746216,0
+4746674,taco soup,taco soup,['dairy_free'],cheddar,dressing,matched,0.4050076901912689,0
+1567561,roasted asparagus,pan roasted asparagus,['low_sodium' 'low_sugar'],ham,meat,matched,0.36537495255470276,1
+3545857,fabulous chocolate chip cookies,betty's chocolate chip cookies,['dairy_free'],granulated sugar,sugar,matched,0.870116114616394,1
+811779,cheesy potatoes for the grill,easy cheesy potatoes for the barbecue,['vegetarian'],cheese,cheddar,matched,0.5096094608306885,1
+2641276,banana bread,kanai inn banana bread,['dairy_free'],vanilla,shortening,matched,0.4908963143825531,0
+1357344,cream cheese frosting,orange cream cheese frosting,['low_sodium'],butter,unsalted butter,matched,0.7980117201805115,1
+1241290,french silk chocolate frosting,chocolate frosting,['low_sodium'],unsweetened chocolate square,baking chocolate,matched,0.7548054456710815,1
+6801446,macaroni salad,mom's macaroni salad,['dairy_free'],sweet pickle relish,vinegar,matched,0.31982454657554626,0
+5103139,lemon sugar cookies,super sugar cookies,['dairy_free'],shortening,vegetable oil,matched,0.43794137239456177,1
+2794797,stuffed zucchini,stuffed zucchini,['low_calorie'],cheddar,onion,matched,0.35916566848754883,0
+2893714,yum yum chocolate chip cookies,crispy chocolate chip cookies,['dairy_free'],butter,margarine,matched,0.8364460468292236,1
+3899117,triple chocolate chip cookies,chocolate chip cookies,['dairy_free'],unsalted butter,margarine,matched,0.5390578508377075,1
+4582128,peanut butter balls,peanut butter fudge,['low_fat' 'low_sugar'],milk powder,butter,matched,0.40985122323036194,0
+1940097,best macaroni salad,macaroni salad,['vegan' 'vegetarian'],tomato,onion,matched,0.48843809962272644,0
+1045364,mom's potato salad,potato salad,['dairy_free'],parsley,pepper,matched,0.45174285769462585,0
+1974239,sweet potato fries,oven-roasted sweet potato fries,['low_sodium'],chili powder,cumin,matched,0.5043556690216064,1
+1735135,turkey black bean chili,chipotle black bean chili,['dairy_free' 'vegan' 'vegetarian'],lime juice,chipotle chile,matched,0.36701449751853943,0
+4852131,marinade for chicken kabobs,ginger marinade for chicken,['gluten_free'],soy sauce,ginger,matched,0.3426763117313385,0
+4437986,oven roasted potatoes,roasted potatoes,['dairy_free' 'low_sodium' 'vegan'],pepper,garlic,matched,0.5060526728630066,0
+4022676,"grilled ham, egg and cheese sandwich","ham, egg and cheese sandwich stuffing",['gluten_free' 'low_calorie' 'low_carb'],cheddar,salsa,matched,0.501118540763855,0
+6430119,cowboy caviar,cowboy caviar,['low_calorie'],balsamic,vinegar,matched,0.5909724235534668,1
+2252941,basic deviled eggs,deviled eggs,['low_carb'],mustard,dijon mustard,matched,0.7332902550697327,1
+5436529,chocolate covered krispies,chocolate covered peanuts,['dairy_free' 'vegan'],milky way bar,light corn syrup,matched,0.5892402529716492,0
+2555016,baked macaroni and cheese,down home macaroni and cheese,['vegetarian'],worcestershire sauce,cheese product,matched,0.3047562539577484,0
+3474046,breakfast bake,breakfast bake,['low_carb'],bread,biscuit mix,matched,0.492766797542572,1
+6902922,chocolate peanut butter bars,chocolate peanut butter squares,['dairy_free'],butter,margarine,matched,0.8364460468292236,1
+800560,bbq green beans,great green beans,['low_carb'],barbecue sauce,soy sauce,matched,0.39780154824256897,1
+2603423,peanut butter squares,peanut butter cups,['dairy_free' 'gluten_free' 'vegan'],cracker,paper baking,matched,0.3902176022529602,0
+2119420,peanut butter crumb cake,peanut butter cookies,['dairy_free'],butter,shortening,matched,0.43098485469818115,1
+5029601,rocky road candy,joshua's rocky road candy,['dairy_free'],peanut,peanut butter,matched,0.6332396268844604,1
+4497345,manchego mashed potatoes,irish mashed potatoes,['low_calorie' 'low_sodium'],manchego,bacon,matched,0.39266538619995117,0
+6649280,atk's chewy chocolate chip cookies,chocolate chip cookies,['dairy_free'],vanilla extract,vanilla,matched,0.9230824112892151,1

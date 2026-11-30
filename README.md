@@ -14,26 +14,49 @@ Full plan and shared contracts: `docs/complete_guide.md`. Each person's to-do li
 
 ## Setup
 
+Run the command below from the repo root.
+
+#### 1. Environment
+
 ```
+python3.11 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Data and model files are **not** in git (too large). Build them locally, once, from the repo root:
+#### 2. Data
 
 ```
-python -m data_pipeline.download          # raw data into data/raw/ (needs Kaggle credentials, see below)
-python -m data_pipeline.build_processed   # processed tables into data/processed/
-python -m data_pipeline.make_splits       # all task splits into data/processed/splits/
-python -m task1_retrieval.embeddings      # Task 1 model into models/task1/
+export KAGGLE_USERNAME=<user> KAGGLE_KEY=<key>    # or put them in ~/.kaggle/kaggle.json
+python -m data_pipeline.download                  # -> data/raw/              (1.1 GB)
+python -m data_pipeline.build_processed           # -> data/processed/        (526 MB)
+python -m data_pipeline.make_splits
 ```
 
-For the Kaggle download, set `KAGGLE_USERNAME` and `KAGGLE_KEY` in your shell, or put them in `~/.kaggle/kaggle.json`. Tasks 2 and 3 add their own model-building commands when they are ready.
+**Manual download (if the script fails or you have no Kaggle key).** Put the four files here by hand, then run the last two commands above (`build_processed`, `make_splits`):
 
-Run everything **from the repo root** so imports like `from shared.metrics import ndcg_at_k` work. In notebooks (inside `notebooks/`), start with:
+| File(s) | Source | Put in |
+| --- | --- | --- |
+| `RAW_recipes.csv`, `RAW_interactions.csv` | Kaggle: https://www.kaggle.com/datasets/shuyangli94/food-com-recipes-and-user-interactions (download, unzip, keep these two) | `data/raw/foodcom/` |
+| `pairs.parquet`, `recipes.parquet` | Hugging Face (no login): https://huggingface.co/datasets/lishuyang/recipepairs, Files tab | `data/raw/recipepairs/` |
 
-```python
-import sys; sys.path.append("..")
+`python -m data_pipeline.download --only pairs` needs no credentials, so only Food.com needs a Kaggle account. The team Google Drive also holds a copy of `data/` and `models/`.
+
+#### 3. Trained models
+
 ```
+python -m task1_retrieval.embeddings
+```
+
+That takes about 50 minutes, and `python -m task1_retrieval.evaluate` about 40 more. Task 1 is the slow part: a full rebuild from raw data takes roughly 2 hours 15 minutes in all. It trains the ingredient Word2Vec, tunes tau, gamma and lambda on the validation queries, and saves the similarity matrix and the chosen settings into `models/task1/similarity.npz` and `config.json`.
+
+#### 4. Task 3 (swaps and nutrition)
+
+```
+bash task3_swaps/run_all.sh        # about 12 minutes on a GPU, after the data step above; rebuilds models/task3, results/task3_tables and the notebook
+```
+
+The 100 hand labels that set the alignment threshold are in `task3_swaps/labels/`; `pairs.py` copies them into `data/interim_task3/` on the first run. Nothing else to configure.
 
 ## Layout
 
