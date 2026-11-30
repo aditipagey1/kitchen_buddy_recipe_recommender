@@ -100,3 +100,41 @@ def test_plots_draw(path):
                              title="HR@k", xlabel="k", ylabel="hit rate")
     assert ax.get_xlabel() == "k"
     matplotlib.pyplot.close("all")
+
+
+def test_groups_kept_apart(path):
+    # one row per nutrient, same model/metric/seed: these are NOT re-runs of each other
+    for nutrient, v in [("calories", 0.4), ("sugar_pdv", 0.2), ("sodium_pdv", 0.1)]:
+        log_result("task3", "nutrition_reg", "ridge", "r2", v, extra={"nutrient": nutrient}, path=path)
+    log_result("task3", "nutrition_reg", "ridge", "r2", 0.45, extra={"nutrient": "calories"}, path=path)  # re-run
+    latest = latest_results(path)
+    assert len(latest) == 3
+    assert latest.set_index("nutrient").loc["calories", "value"] == pytest.approx(0.45)
+
+    t = results_table("task3", "nutrition_reg", ["r2"], by="nutrient", path=path)
+    assert t.loc[("ridge", "sugar_pdv"), "r2"] == pytest.approx(0.2)
+    assert t.loc[("ridge", "calories"), "r2"] == pytest.approx(0.45)
+
+    with pytest.warns(UserWarning):                 # averaging groups together is flagged
+        results_table("task3", "nutrition_reg", ["r2"], path=path)
+
+    one = results_table("task3", "nutrition_reg", ["r2"], where={"nutrient": "sodium_pdv"}, path=path)
+    assert one.loc["ridge", "r2"] == pytest.approx(0.1)
+
+
+def test_by_keeps_model_order(path):
+    for m in ["ridge", "mean_nutrition"]:
+        for n in ["sugar_pdv", "calories"]:
+            log_result("task3", "nutrition_reg", m, "r2", 0.1, extra={"nutrient": n}, path=path)
+    t = results_table("task3", "nutrition_reg", ["r2"], by="nutrient", models=["mean_nutrition", "ridge"], path=path)
+    assert list(t.index) == [("mean_nutrition", "calories"), ("mean_nutrition", "sugar_pdv"),
+                             ("ridge", "calories"), ("ridge", "sugar_pdv")]
+
+
+def test_bar_where_filters_group(path):
+    for prof, v in [("combined", 0.5), ("low_sugar", 0.9)]:
+        log_result("task3", "health_gain", "ctx_mlp", "mean_gain", v, extra={"profile": prof}, path=path)
+    ax = plotting.bar_with_ci("task3", "health_gain", ["mean_gain"], models=["ctx_mlp"],
+                              where={"profile": "combined"}, path=path)
+    assert ax.patches[0].get_height() == pytest.approx(0.5)
+    matplotlib.pyplot.close("all")
