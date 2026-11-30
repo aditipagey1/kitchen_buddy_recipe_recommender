@@ -23,10 +23,18 @@ class Backend:
     real: bool                      # True = teammate's model, False = placeholder
     note: str = ""                  # why the placeholder is used
     timings: list = field(default_factory=list)
+    stub: object = None             # placeholder to fall back on if the real model's files are missing
 
     def __call__(self, *args, **kwargs):
         start = time.perf_counter()
         try:
+            return self.fn(*args, **kwargs)
+        except FileNotFoundError as e:
+            # a component with no warm-up only finds missing files on its first call:
+            # switch to the placeholder for the rest of the run instead of crashing
+            if not self.real or self.stub is None:
+                raise
+            self.fn, self.real, self.note = self.stub, False, f"data or model files missing: {e}"
             return self.fn(*args, **kwargs)
         finally:
             self.timings.append(time.perf_counter() - start)
@@ -40,7 +48,7 @@ def _load(name, module, attr, warm=None, stub=None):
         fn = getattr(mod, attr)
         if warm and hasattr(mod, warm):
             getattr(mod, warm)()
-        return Backend(name, fn, True)
+        return Backend(name, fn, True, stub=stub)
     except ImportError as e:
         return Backend(name, stub, False, f"code not in the repo yet ({e.name})")
     except FileNotFoundError as e:
