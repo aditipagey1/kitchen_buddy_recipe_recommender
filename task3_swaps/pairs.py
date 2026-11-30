@@ -7,26 +7,36 @@ import pandas as pd
 from gensim.models import Word2Vec
 from scipy.optimize import linear_sum_assignment
 
+from data_pipeline.build_processed import normalize_ingredients
+from shared.io import load_pairs
 from shared.metrics import bootstrap_ci
 from shared.results import log_result
 from task3_swaps.config import INTERIM, LABELS, MODELS, PROCESSED, RAW, SEED, pair_split
 
 MAX_CHANGES = 3     # keep pairs with at most this many removed and added ingredients
-MATCH_SIM = 0.55    # cosine threshold for matched swaps: 0.84 precision on the 100 hand-labelled alignments (single-thread Word2Vec run)
+MATCH_SIM = 0.55    # cosine threshold for matched swaps: 0.83 precision (n=24 kept) on the 89 hand-labelled alignments (single-thread Word2Vec run)
 
 
 def load_recipes(columns=("id", "name", "ingredients", "categories")):
-    return pd.read_parquet(RAW / "recipes.parquet", columns=list(columns))
+    """RecipePairs recipes, ingredients run through the team normalizer.
+
+    Not the shared recipes table: for recipes in both datasets it keeps the Food.com
+    ingredient list, and the two datasets name ingredients differently ("winter squash"
+    vs "squash"). A pair with one recipe from each would show swaps that are only naming
+    differences, so every recipe here takes its list from RecipePairs."""
+    recipes = pd.read_parquet(RAW / "recipes.parquet", columns=list(columns))
+    recipes["ingredients"] = normalize_ingredients(recipes["ingredients"])
+    return recipes
 
 
 def build_pair_diffs(recipes):
     """Diff every pair, keep the near pairs, and return (near-pair table, size crosstab)."""
-    pairs = pd.read_parquet(RAW / "pairs.parquet")
+    pairs = load_pairs()
     ingredients = dict(zip(recipes["id"], recipes["ingredients"].map(frozenset)))
     n_removed = np.empty(len(pairs), dtype=np.int16)
     n_added = np.empty(len(pairs), dtype=np.int16)
     keep_removed, keep_added, keep_rows = [], [], []
-    for i, (b, t) in enumerate(zip(pairs["base"].values, pairs["target"].values)):
+    for i, (b, t) in enumerate(zip(pairs["base_recipe_id"].values, pairs["target_recipe_id"].values)):
         removed = ingredients[b] - ingredients[t]
         added = ingredients[t] - ingredients[b]
         n_removed[i], n_added[i] = len(removed), len(added)
@@ -37,12 +47,12 @@ def build_pair_diffs(recipes):
 
     sizes = pd.crosstab(pd.Series(n_removed).clip(upper=6).rename("n_removed"),
                         pd.Series(n_added).clip(upper=6).rename("n_added"))
-    near = pairs.iloc[keep_rows].reset_index(names="pair_id")
+    near = pairs.iloc[keep_rows].reset_index(drop=True)
     diffs = pd.DataFrame({
         "pair_id": near["pair_id"],
-        "base_recipe_id": near["base"],
-        "target_recipe_id": near["target"],
-        "categories": near["categories"].map(ast.literal_eval),
+        "base_recipe_id": near["base_recipe_id"],
+        "target_recipe_id": near["target_recipe_id"],
+        "categories": near["pair_categories"].map(ast.literal_eval),
         "name_iou": near["name_iou"],
         "removed": keep_removed,
         "added": keep_added,

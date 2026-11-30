@@ -1,6 +1,6 @@
 """Step 6: nutrition-effect models.
 
-Nutrition is stored per recipe (Food.com RAW_recipes.csv), never per ingredient,
+Nutrition is stored per recipe (Food.com, via data/processed/recipes.parquet), never per ingredient,
 and there are no quantities. So a swap's effect is estimated two ways:
   1. empirical: mean nutrition(target) - nutrition(base) over clean single-swap
      training pairs where a -> b happened;
@@ -8,7 +8,6 @@ and there are no quantities. So a swap's effect is estimated two ways:
      replaced by b) - f(x).
 Both are then checked against the real change on held-out clean pairs.
 """
-import ast
 import pickle
 
 import numpy as np
@@ -20,7 +19,7 @@ from torch import nn
 
 from shared.metrics import bootstrap_ci
 from shared.results import log_result
-from task3_swaps.config import FOODCOM, MODELS, PROCESSED, REPO, SEED, TRAIN_SEEDS
+from task3_swaps.config import MODELS, PROCESSED, REPO, SEED, TRAIN_SEEDS
 from task3_swaps.pairs import load_recipes
 from task3_swaps.swaps import DEVICE
 
@@ -31,11 +30,14 @@ TABLES = REPO / "results/task3_tables"
 
 
 def load_nutrition():
-    """Per-recipe nutrition from Food.com, dropping the top 0.5% of any nutrient
-    (data-entry errors such as 400k-calorie recipes). Returns (table, n_dropped)."""
-    raw = pd.read_csv(FOODCOM / "RAW_recipes.csv", usecols=["id", "nutrition"])
-    nut = pd.DataFrame(raw["nutrition"].map(ast.literal_eval).tolist(),
-                       columns=NUTRIENTS, index=raw["id"])
+    """Per-recipe nutrition from the shared recipes table (each nutrient clipped at its 99.9%
+    quantile by data_pipeline.build_processed; RecipePairs-only recipes have none).
+    On top of that, recipes in the top 0.5% of any nutrient are dropped: clipping keeps
+    data-entry errors such as 400k-calorie recipes at the cap, and those swamp the
+    recipe-to-recipe nutrition differences the effect estimates are built from.
+    Returns (table, n_dropped)."""
+    recipes = pd.read_parquet(PROCESSED / "recipes.parquet", columns=["recipe_id", *NUTRIENTS])
+    nut = recipes.dropna().set_index("recipe_id")
     keep = (nut <= nut.quantile(0.995)).all(axis=1)
     return nut[keep], int((~keep).sum())
 

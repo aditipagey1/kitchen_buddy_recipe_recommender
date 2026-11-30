@@ -5,7 +5,6 @@ import pandas as pd
 
 REPO = Path(__file__).resolve().parents[1]
 RAW = REPO / "data/raw/recipepairs"
-FOODCOM = REPO / "data/raw/foodcom"
 PROCESSED = REPO / "data/processed"
 INTERIM = REPO / "data/interim_task3"
 LABELS = REPO / "task3_swaps/labels/alignment_label_sample.csv"   # hand labels, kept in git
