@@ -12,6 +12,10 @@ That keeps the notebook, the slides and the video in agreement.
 Use the standard task / experiment / model / metric names from
 docs/complete_guide.md (section 6). An unknown name still gets logged, but a
 warning is printed so typos are caught early.
+
+Results split by a group (one row per nutrient, per user profile, ...) put the
+group in `extra`, e.g. extra={"nutrient": "calories"}. Each group counts as a
+separate result, and `results_table(..., by="nutrient")` shows one row per group.
 """
 
 import json
@@ -33,9 +37,11 @@ STANDARD_NAMES = {
         "metric": {"recall@1", "recall@5", "recall@10", "recall@50", "mrr"},
     },
     "task2": {
-        "experiment": {"warm", "warm_light", "warm_medium", "warm_heavy", "cold", "rating"},
+        "experiment": {"warm", "warm_light", "warm_medium", "warm_heavy", "cold", "cold_b", "rating"},
         "model": {"popularity", "bpr", "bpr_content", "bpr_content_ing_only", "bpr_content_tags_only",
-                  "content_only", "global_mean", "shrunk_avg", "bias_only", "mf_bias", "gbm_stack"},
+                  "bpr_content_sqrtn", "content_only", "item_knn", "hybrid_bpr_content", "hybrid_pop_content",
+                  "hybrid_logpop_content", "hybrid_profile", "hybrid_final",
+                  "global_mean", "shrunk_avg", "bias_only", "mf_bias", "gbm_stack"},
         "metric": {"hr@10", "ndcg@10", "pairwise_acc", "mse"},     # plus hr@k for any k
     },
     "task3": {
@@ -52,6 +58,16 @@ STANDARD_NAMES = {
 }
 
 COLUMNS = ["task", "experiment", "model", "metric", "value", "ci", "n", "seed", "extra", "logged_at"]
+
+# Keys in `extra` that split one result into groups (one row per nutrient, per profile, ...)
+GROUP_KEYS = ("nutrient", "profile", "bucket")
+
+
+def _group_of(extra):
+    """'nutrient=calories' style label for a row's group, or '' if it has none."""
+    if not isinstance(extra, dict):
+        return ""
+    return ",".join(f"{k}={extra[k]}" for k in GROUP_KEYS if k in extra)
 
 
 def _is_standard_metric(task, metric):
@@ -137,17 +153,25 @@ def load_results(path=None) -> pd.DataFrame:
 
 
 def latest_results(path=None) -> pd.DataFrame:
-    """Like load_results, but if the same (task, experiment, model, metric, seed) was
-    logged more than once (e.g. after a re-run), keep only the newest entry."""
+    """Like load_results, but if the same (task, experiment, model, metric, seed, group)
+    was logged more than once (e.g. after a re-run), keep only the newest entry.
+
+    Adds a `group` column ("nutrient=calories", "profile=combined", or "" if none)
+    and one column per group key (`nutrient`, `profile`, `bucket`) for filtering.
+    """
     df = load_results(path)
     if df.empty:
-        return df
-    key = ["task", "experiment", "model", "metric", "seed"]
-    return df.assign(seed=df["seed"].astype("object")).drop_duplicates(subset=key, keep="last")
+        return df.assign(group=pd.Series(dtype="object"))
+    df = df.assign(seed=df["seed"].astype("object"), group=df["extra"].map(_group_of))
+    for k in GROUP_KEYS:
+        df[k] = df["extra"].map(lambda e, k=k: e.get(k) if isinstance(e, dict) else None)
+    key = ["task", "experiment", "model", "metric", "seed", "group"]
+    return df.drop_duplicates(subset=key, keep="last")
 
 
 def results_table(task: str, experiment: str, metrics: list[str], with_ci: bool = False,
-                  models: list[str] | None = None, path=None) -> pd.DataFrame:
+                  models: list[str] | None = None, by: str | None = None, where: dict | None = None,
+                  path=None) -> pd.DataFrame:
     """Table with one row per model and one column per metric.
 
     Uses the newest entry for each seed and averages over seeds. The confidence
@@ -155,14 +179,26 @@ def results_table(task: str, experiment: str, metrics: list[str], with_ci: bool 
     with_ci=True gives text cells like "0.312 [0.301, 0.323]" (for display);
     otherwise plain numbers (for further calculation or plotting).
     models: optional list fixing the row order (e.g. baseline first).
+    by:     a group key ("nutrient", "profile", "bucket") for one row per (model, group).
+            Needed when an experiment is logged per group: without it the groups would be
+            averaged together, which is meaningless for e.g. MSE across nutrients, so a
+            warning is printed.
+    where:  keep only rows whose group matches, e.g. {"profile": "combined"}.
     """
     df = latest_results(path)
     df = df[(df["task"] == task) & (df["experiment"] == experiment) & (df["metric"].isin(metrics))]
+    for k, v in (where or {}).items():
+        df = df[df[k] == v]
     if df.empty:
         return pd.DataFrame(columns=metrics)
+    if by is None and df["group"].nunique() > 1:
+        warnings.warn(f"results_table: {task}/{experiment} is logged per group "
+                      f"({sorted(df['group'].unique())[:3]}...); pass by=... or where=... "
+                      "instead of averaging the groups together", stacklevel=2)
     df = df.assign(lo=df["ci"].map(lambda c: c[0] if c else float("nan")),
                    hi=df["ci"].map(lambda c: c[1] if c else float("nan")))
-    agg = df.groupby(["model", "metric"]).agg(value=("value", "mean"), lo=("lo", "mean"), hi=("hi", "mean"))
+    rows = ["model"] if by is None else ["model", by]
+    agg = df.groupby(rows + ["metric"]).agg(value=("value", "mean"), lo=("lo", "mean"), hi=("hi", "mean"))
     if with_ci:
         def fmt(r):
             if math.isnan(r["lo"]):
@@ -173,6 +209,11 @@ def results_table(task: str, experiment: str, metrics: list[str], with_ci: bool 
         table = agg["value"].unstack("metric")
     table = table.reindex(columns=[m for m in metrics if m in table.columns])
     if models is not None:
-        table = table.reindex([m for m in models if m in table.index])
+        if by is None:
+            table = table.reindex([m for m in models if m in table.index])
+        else:
+            order = {m: k for k, m in enumerate(models)}
+            keep = [ix for ix in table.index if ix[0] in order]
+            table = table.loc[sorted(keep, key=lambda ix: (order[ix[0]], str(ix[1])))]
     table.columns.name = None
     return table

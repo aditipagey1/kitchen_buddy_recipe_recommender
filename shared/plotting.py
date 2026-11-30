@@ -27,8 +27,12 @@ MODEL_COLORS = {
     # intermediate models and ablations: muted colors
     "exact_blend": "#8fb3e8", "bpr_content_ing_only": "#8fb3e8", "bpr_content_tags_only": "#a8d5ba",
     "content_only": "#e6b88a", "mf_bias": "#8fb3e8", "mlp": "#8fb3e8",
+    "ctx_logreg": "#8fb3e8", "item_knn": "#a8d5ba", "bpr_content_sqrtn": "#8fb3e8",
+    "hybrid_pop_content": "#c9b3e0", "hybrid_logpop_content": "#c9b3e0", "hybrid_bpr_content": "#c9b3e0",
+    "hybrid_profile": "#c9b3e0", "hybrid_final": "#7a5cc4", "random": "#d9d9d9",
+    "empirical": "#8fb3e8", "regression": ACCENT,
     # actual models: the accent color
-    "soft_blend": ACCENT, "bpr_content": ACCENT, "ctx_scorer": ACCENT, "gbm": ACCENT,
+    "soft_blend": ACCENT, "bpr_content": ACCENT, "ctx_scorer": ACCENT, "ctx_mlp": ACCENT, "gbm": ACCENT,
     "gbm_stack": ACCENT, "seq2seq": ACCENT,
 }
 _FALLBACK = ["#d95f5f", "#6bb36b", "#a07cc5", "#e0a030", "#4fb0b0"]
@@ -90,13 +94,16 @@ def grouped_bars(values: dict, errors: dict | None = None, groups: list[str] | N
 
 
 def bar_with_ci(task: str, experiment: str, metrics: list[str], models: list[str] | None = None,
-                title: str | None = None, ylabel: str = "score", ax=None, path=None):
+                title: str | None = None, ylabel: str = "score", ax=None, where: dict | None = None, path=None):
     """Grouped bars straight from results.jsonl: one group per metric, one bar per model,
-    error bars from the logged confidence intervals (averaged over seeds)."""
+    error bars from the logged confidence intervals (averaged over seeds).
+    where: keep one group of a per-group experiment, e.g. {"profile": "combined"}."""
     from shared.results import latest_results
 
     df = latest_results(path)
     df = df[(df["task"] == task) & (df["experiment"] == experiment) & (df["metric"].isin(metrics))]
+    for k, v in (where or {}).items():
+        df = df[df[k] == v]
     if df.empty:
         raise ValueError(f"bar_with_ci: no results logged for {task}/{experiment} with metrics {metrics}")
     models = models or sorted(df["model"].unique())
