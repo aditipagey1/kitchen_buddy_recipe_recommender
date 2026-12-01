@@ -50,7 +50,36 @@ python -m task1_retrieval.embeddings
 
 That takes about 50 minutes, and `python -m task1_retrieval.evaluate` about 40 more. Task 1 is the slow part: a full rebuild from raw data takes roughly 2 hours 15 minutes in all. It trains the ingredient Word2Vec, tunes tau, gamma and lambda on the validation queries, and saves the similarity matrix and the chosen settings into `models/task1/similarity.npz` and `config.json`.
 
-#### 4. Task 3 (swaps and nutrition)
+#### 4. Task 2 (cooked before, try this)
+
+After the data step above. Prefix long jobs with `caffeinate -dims` on a Mac, or the laptop can sleep mid-run. Saves models to `models/task2/`, logs numbers to `results/results.jsonl`, and writes the plot data the notebook reads.
+
+```
+python -m task2_recsys.run_experiments search-bpr        # 12-config BPR search
+python -m task2_recsys.run_experiments search-content    # same grid + content penalty
+python -m task2_recsys.run_experiments final             # 3 seeds each; test set; ~20 min
+python -m task2_recsys.run_experiments ablations
+python -m task2_recsys.run_experiments paired            # -> results/task2_paired.json
+python -m task2_recsys.run_experiments hybrids
+python -m task2_recsys.run_experiments hybrid-logpop
+python -m task2_recsys.run_experiments profile-sweep
+python -m task2_recsys.w2v                               # ingredient Word2Vec for the app
+python -m task2_recsys.run_experiments app-alpha
+python -m task2_recsys.run_experiments shipped           # app's alpha 2.0 model on full test; ~40 min
+python -m task2_recsys.artifacts
+python -m task2_recsys.make_figures                      # ~25 min; -> results/task2_figures.json
+```
+
+Then execute the notebook (it only loads saved results; no training):
+
+```
+cd notebooks && python -m nbconvert --to notebook --execute --inplace \
+    --ExecutePreprocessor.timeout=1200 aditi_task2.ipynb
+```
+
+`recommend_similar` is what the app calls. Tests: `pytest task2_recsys/tests shared/tests`.
+
+#### 5. Task 3 (swaps and nutrition)
 
 ```
 bash task3_swaps/run_all.sh        # about 12 minutes on a GPU, after the data step above; rebuilds models/task3, results/task3_tables and the notebook
