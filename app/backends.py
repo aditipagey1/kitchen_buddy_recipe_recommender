@@ -8,6 +8,7 @@ lands: restart the app and it picks the real one up.
 """
 
 import time
+from pathlib import Path
 from dataclasses import dataclass, field
 
 from app import stubs
@@ -23,10 +24,18 @@ class Backend:
     real: bool                      # True = teammate's model, False = placeholder
     note: str = ""                  # why the placeholder is used
     timings: list = field(default_factory=list)
+    stub: object = None             # placeholder to fall back on if the real model's files are missing
 
     def __call__(self, *args, **kwargs):
         start = time.perf_counter()
         try:
+            return self.fn(*args, **kwargs)
+        except FileNotFoundError as e:
+            # a component with no warm-up only finds missing files on its first call:
+            # switch to the placeholder for the rest of the run instead of crashing
+            if not self.real or self.stub is None:
+                raise
+            self.fn, self.real, self.note = self.stub, False, f"data or model files missing: {e}"
             return self.fn(*args, **kwargs)
         finally:
             self.timings.append(time.perf_counter() - start)
@@ -40,7 +49,7 @@ def _load(name, module, attr, warm=None, stub=None):
         fn = getattr(mod, attr)
         if warm and hasattr(mod, warm):
             getattr(mod, warm)()
-        return Backend(name, fn, True)
+        return Backend(name, fn, True, stub=stub)
     except ImportError as e:
         return Backend(name, stub, False, f"code not in the repo yet ({e.name})")
     except FileNotFoundError as e:
@@ -80,8 +89,21 @@ def load_ingredient_names():
 
 
 def load_recipe_catalog():
-    """(recipe_id, name) table for searching recipes by name in the "Cooked before" tab."""
+    """(recipe_id, name) table for searching recipes by name in the "Cooked before" tab.
+
+    Only recipes Task 2's model knows can be used as liked recipes (it covers the ~38K recipes
+    with enough likes to train on), so its own recipe list is used when it exists; otherwise
+    every recipe, then the placeholder sample."""
+    import json
     import pandas as pd
+    task2_names = Path(__file__).resolve().parents[1] / "models" / "task2" / "recipe_names.json"
+    try:
+        names = json.loads(task2_names.read_text(encoding="utf-8"))
+        recipes = pd.DataFrame([(int(r), n) for r, n in names.items() if n], columns=["recipe_id", "name"])
+        if not recipes.empty:
+            return recipes, True
+    except (OSError, ValueError):
+        pass
     try:
         from shared.io import load_recipes
         recipes = load_recipes()[["recipe_id", "name"]].dropna()
