@@ -13,7 +13,7 @@ the sidebar first and confirm every component says "real model".
 - Ingredients: `chicken breast`, `rice`, `soy sauce`, `garlic`, `broccoli`
 - Click **Find recipes**. Point out: match %, "You have" vs "Missing", and that a near
   match counts (soft matching, e.g. "vanilla (for vanilla extract)").
-- Open **Swap suggestions** on the first recipe. Point out: plausibility, the
+- Turn on **Show healthier swaps** under the first recipe. Point out: plausibility, the
   estimated nutrient effect, and the health gain. Then change Sodium to weight 2.0
   and show the swap ranking change.
 

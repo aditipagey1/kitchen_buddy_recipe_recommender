@@ -29,7 +29,7 @@ MODEL_COLORS = {
     "content_only": "#e6b88a", "mf_bias": "#8fb3e8", "mlp": "#8fb3e8",
     "ctx_logreg": "#8fb3e8", "item_knn": "#a8d5ba", "bpr_content_sqrtn": "#8fb3e8",
     "hybrid_pop_content": "#c9b3e0", "hybrid_logpop_content": "#c9b3e0", "hybrid_bpr_content": "#c9b3e0",
-    "hybrid_profile": "#c9b3e0", "hybrid_final": "#7a5cc4", "random": "#d9d9d9",
+    "hybrid_profile": "#c9b3e0", "hybrid_final": "#7a5cc4", "hybrid_final_app": "#4b3191", "random": "#d9d9d9",
     "empirical": "#8fb3e8", "regression": ACCENT,
     # actual models: the accent color
     "soft_blend": ACCENT, "bpr_content": ACCENT, "ctx_scorer": ACCENT, "ctx_mlp": ACCENT, "gbm": ACCENT,

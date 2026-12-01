@@ -171,7 +171,8 @@ with tab_pantry:
     pantry = picked + [x.strip() for x in extra.split(",") if x.strip()]
 
     if st.button("Find recipes", type="primary", disabled=not pantry):
-        st.session_state.pantry_results = backends["pantry"](pantry, top_k=int(top_k), diet=diet)
+        with st.spinner("Finding recipes..."):
+            st.session_state.pantry_results = backends["pantry"](pantry, top_k=int(top_k), diet=diet)
         st.session_state.pantry_query = pantry
 
     results = st.session_state.pantry_results
@@ -186,8 +187,10 @@ with tab_pantry:
                 right.metric("Match", f"{r['coverage']:.0%}", help="Share of the recipe's main ingredients you have")
                 chips("You have", r["matched"], "green")
                 chips("Missing", r["missing"], "orange")
-                with st.expander("Swap suggestions"):
-                    show_swaps(r["recipe_id"])
+                # swaps are computed only when asked for: an expander would run them for every recipe
+                if st.toggle("Show healthier swaps", key=f"swaps_{r['recipe_id']}"):
+                    with st.spinner("Finding swaps..."):
+                        show_swaps(r["recipe_id"])
 
 # ----- Tab 2: recipes cooked before, similar recipes out ---------------------
 with tab_cooked:
@@ -215,7 +218,8 @@ with tab_cooked:
 
     if st.button("Recommend", type="primary", disabled=not st.session_state.liked):
         liked_ids = list(st.session_state.liked)
-        st.session_state.similar_results = backends["similar"](liked_ids, top_k=10, exclude_ids=liked_ids, diet=diet)
+        with st.spinner("Finding similar recipes..."):
+            st.session_state.similar_results = backends["similar"](liked_ids, top_k=10, exclude_ids=liked_ids, diet=diet)
 
     results = st.session_state.similar_results
     if results is not None:
