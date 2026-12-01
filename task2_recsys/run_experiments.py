@@ -1,7 +1,7 @@
 """Task 2 experiment driver: python -m task2_recsys.run_experiments <command>.
 
-Commands: search-content, final, ablations, paired, hybrids, paired-hybrid, hybrid-logpop, profile-sweep,
-app-alpha. The BPR search is in tune.py. Winners use val NDCG@10; the test set is only used in `final`.
+Commands: search-bpr, search-content, final, ablations, paired, hybrids, paired-hybrid, hybrid-logpop,
+profile-sweep, app-alpha, shipped. Winners use val NDCG@10; the test set is only touched after selection.
 """
 
 import json
@@ -61,6 +61,13 @@ def evaluate_and_log(model, name, d, seed):
     for b in ("light", "medium", "heavy"):
         log_split(name, f"warm_{b}", warm, seed, user_mask=buckets == b)
     log_split(name, "cold", evaluate_cold(model, d), seed)
+
+
+def search_bpr():
+    d = load_task2()
+    rows = run_search(make_bpr(d), d, sample_configs(), log=lambda s: print(s, flush=True))
+    json.dump(rows, open(RESULTS / "task2_tuning_bpr.json", "w"), indent=1)
+    print("DONE")
 
 
 def search_content():
@@ -137,13 +144,19 @@ def paired():
         return {k: np.mean([r[k] for r in runs], axis=0) for k in runs[0]}
 
     pop = Popularity(d.item_pop)
-    for proto, ev in [("warm test", lambda m: evaluate_warm(m, d, "test")), ("cold test", lambda m: evaluate_cold(m, d))]:
+    rows = []
+    for proto, ev in [("warm", lambda m: evaluate_warm(m, d, "test")), ("cold", lambda m: evaluate_cold(m, d))]:
         B, C, P = over_seeds("bpr", ev), over_seeds("bpr_content", ev), per_user(ev(pop))
-        print(f"\n== {proto}: difference and paired 95% CI")
+        print(f"\n== {proto} test: difference and paired 95% CI")
         for k in B:
-            for a, b, tag in [(C, B, "content - bpr"), (P, C, "popularity - content")]:
+            for a, b, tag in [(C, B, "bpr_content - bpr"), (P, C, "popularity - bpr_content")]:
                 lo, hi = paired_bootstrap_ci(a[k], b[k])
-                print(f"  {k:<8} {tag:<22} {a[k].mean() - b[k].mean():+.4f}  [{lo:+.4f}, {hi:+.4f}]")
+                diff = float(a[k].mean() - b[k].mean())
+                rows.append({"protocol": proto, "metric": "pairwise_acc" if k == "pairwise" else k,
+                             "comparison": tag, "difference": diff, "ci": [float(lo), float(hi)], "n": len(a[k])})
+                print(f"  {k:<8} {tag:<26} {diff:+.4f}  [{lo:+.4f}, {hi:+.4f}]")
+    json.dump(rows, open(RESULTS / "task2_paired.json", "w"), indent=1)
+    print("DONE")
 
 
 ALPHAS = (0.0, 0.1, 0.25, 0.5, 1.0, 2.0, 4.0)
@@ -387,12 +400,39 @@ def select_app_alpha(n_val=1500):
     print(f"\nselected app alpha = {best} (by the rule)", flush=True)
 
     model = Blend([(lpop, 1.0), (content, best)])
-    log_split("hybrid_final", "warm", evaluate_warm(model, d, "test"), None)
-    log_split("hybrid_final", "cold_b", evaluate_cold(model, d, idx=half_b), None)
     w = evaluate_warm(model, d, "test"); c = evaluate_cold(model, d, idx=half_b)
+    log_split("hybrid_final", "warm", w, None)
+    log_split("hybrid_final", "cold_b", c, None)
     print(f"final model, alpha {best}: warm TEST hr@10 {(w['ranks'] <= 10).mean():.4f} "
           f"ndcg@10 {per_query_ndcg(w['ranks'], 10).mean():.4f} pairwise {w['pairwise'].mean():.4f} | "
           f"cold half-B hr@10 {(c['ranks'] <= 10).mean():.4f} ndcg@10 {per_query_ndcg(c['ranks'], 10).mean():.4f}", flush=True)
+    print("DONE")
+
+
+def shipped():
+    """The model the app serves (artifacts.APP_ALPHA with the final content vector), logged as
+    `hybrid_final_app` on warm TEST (all users) and cold half B, plus its personalization on the same
+    500 validation users that make_figures uses."""
+    from task2_recsys.artifacts import APP_ALPHA, APP_EMB_WEIGHT, APP_NUT_WEIGHT, APP_TOP_M
+
+    d = load_task2()
+    f = load_content_features(d.n_items)
+    _, half_b, rng = cold_halves(d)
+    val_users = np.sort(rng.choice(d.n_users, VAL_USERS, replace=False))
+    content = MaxSimContent(d, f, m=APP_TOP_M, nut_weight=APP_NUT_WEIGHT)
+    content.X = ContentProfile(d, f, nut_weight=APP_NUT_WEIGHT, emb_weight=APP_EMB_WEIGHT).X
+    model = Blend([(Popularity(d.item_pop, log=True), 1.0), (content, APP_ALPHA)])
+
+    w = evaluate_warm(model, d, "test"); c = evaluate_cold(model, d, idx=half_b)
+    log_split("hybrid_final_app", "warm", w, None)
+    log_split("hybrid_final_app", "cold_b", c, None)
+    pers = personalization(model, d, val_users[:500])
+    out = {"alpha": APP_ALPHA, "top_m": APP_TOP_M, "nut_weight": APP_NUT_WEIGHT, "emb_weight": APP_EMB_WEIGHT,
+           "warm_test": {m: {"value": v, "ci": ci} for m, (v, ci) in summarize(w).items()}, "warm_n": len(w["ranks"]),
+           "cold_b": {m: {"value": v, "ci": ci} for m, (v, ci) in summarize(c).items()}, "cold_n": len(c["ranks"]),
+           "personalization": pers, "personalization_users": 500}
+    json.dump(out, open(RESULTS / "task2_shipped.json", "w"), indent=1, default=float)
+    print(json.dumps({k: out[k] for k in ("warm_test", "cold_b", "personalization")}, default=float, indent=1))
     print("DONE")
 
 
@@ -432,7 +472,7 @@ def paired_hybrid():
 
 
 if __name__ == "__main__":
-    {"search-content": search_content, "final": final, "ablations": ablations, "paired": paired,
+    {"search-bpr": search_bpr, "search-content": search_content, "final": final, "ablations": ablations, "paired": paired,
      "hybrids": hybrids, "paired-hybrid": paired_hybrid,
      "hybrid-logpop": hybrid_logpop, "profile-sweep": profile_sweep,
-     "app-alpha": select_app_alpha}[sys.argv[1]]()
+     "app-alpha": select_app_alpha, "shipped": shipped}[sys.argv[1]]()

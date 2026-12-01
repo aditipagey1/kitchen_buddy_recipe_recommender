@@ -1,0 +1,134 @@
+[
+ {
+  "protocol": "warm",
+  "metric": "ndcg@10",
+  "comparison": "bpr_content - bpr",
+  "difference": 6.963628041332069e-05,
+  "ci": [
+   -0.0003568040466273403,
+   0.0005068016008601676
+  ],
+  "n": 16021
+ },
+ {
+  "protocol": "warm",
+  "metric": "ndcg@10",
+  "comparison": "popularity - bpr_content",
+  "difference": 0.0008448214767723325,
+  "ci": [
+   0.0002924929925867315,
+   0.0013964795984130417
+  ],
+  "n": 16021
+ },
+ {
+  "protocol": "warm",
+  "metric": "hr@10",
+  "comparison": "bpr_content - bpr",
+  "difference": 0.0001456421779747405,
+  "ci": [
+   -0.0006241807627488903,
+   0.0009362711441233373
+  ],
+  "n": 16021
+ },
+ {
+  "protocol": "warm",
+  "metric": "hr@10",
+  "comparison": "popularity - bpr_content",
+  "difference": 0.0016644820339970466,
+  "ci": [
+   0.0003953144830743,
+   0.002933649584919793
+  ],
+  "n": 16021
+ },
+ {
+  "protocol": "warm",
+  "metric": "pairwise_acc",
+  "comparison": "bpr_content - bpr",
+  "difference": 0.021919147785198545,
+  "ci": [
+   0.020051598943053753,
+   0.023675332376256214
+  ],
+  "n": 16021
+ },
+ {
+  "protocol": "warm",
+  "metric": "pairwise_acc",
+  "comparison": "popularity - bpr_content",
+  "difference": 0.026517279404115524,
+  "ci": [
+   0.022998057237375944,
+   0.030445860121091038
+  ],
+  "n": 16021
+ },
+ {
+  "protocol": "cold",
+  "metric": "ndcg@10",
+  "comparison": "bpr_content - bpr",
+  "difference": 0.04691016948808165,
+  "ci": [
+   0.04385976733847988,
+   0.049906619817454055
+  ],
+  "n": 20000
+ },
+ {
+  "protocol": "cold",
+  "metric": "ndcg@10",
+  "comparison": "popularity - bpr_content",
+  "difference": -0.0453835612312048,
+  "ci": [
+   -0.04875558574610667,
+   -0.04200474602080132
+  ],
+  "n": 20000
+ },
+ {
+  "protocol": "cold",
+  "metric": "hr@10",
+  "comparison": "bpr_content - bpr",
+  "difference": 0.08466666666666667,
+  "ci": [
+   0.07936583333333333,
+   0.09016666666666663
+  ],
+  "n": 20000
+ },
+ {
+  "protocol": "cold",
+  "metric": "hr@10",
+  "comparison": "popularity - bpr_content",
+  "difference": -0.08061666666666666,
+  "ci": [
+   -0.08698374999999998,
+   -0.07419916666666666
+  ],
+  "n": 20000
+ },
+ {
+  "protocol": "cold",
+  "metric": "pairwise_acc",
+  "comparison": "bpr_content - bpr",
+  "difference": 0.09310690235690233,
+  "ci": [
+   0.08881042508417494,
+   0.09763876262626266
+  ],
+  "n": 20000
+ },
+ {
+  "protocol": "cold",
+  "metric": "pairwise_acc",
+  "comparison": "popularity - bpr_content",
+  "difference": -0.0934543771043771,
+  "ci": [
+   -0.09704871212121219,
+   -0.08967640572390564
+  ],
+  "n": 20000
+ }
+]

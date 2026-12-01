@@ -40,7 +40,7 @@ STANDARD_NAMES = {
         "experiment": {"warm", "warm_light", "warm_medium", "warm_heavy", "cold", "cold_b", "rating"},
         "model": {"popularity", "bpr", "bpr_content", "bpr_content_ing_only", "bpr_content_tags_only",
                   "bpr_content_sqrtn", "content_only", "item_knn", "hybrid_bpr_content", "hybrid_pop_content",
-                  "hybrid_logpop_content", "hybrid_profile", "hybrid_final",
+                  "hybrid_logpop_content", "hybrid_profile", "hybrid_final", "hybrid_final_app",
                   "global_mean", "shrunk_avg", "bias_only", "mf_bias", "gbm_stack"},
         "metric": {"hr@10", "ndcg@10", "pairwise_acc", "mse"},     # plus hr@k for any k
     },
